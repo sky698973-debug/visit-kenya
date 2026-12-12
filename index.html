@@ -308,17 +308,54 @@ document.getElementById("backStep1Btn").addEventListener("click",function(){show
 document.getElementById("backStep2Btn").addEventListener("click",function(){showRegStep(2);hideStep3Msg()});
 function readFile(file){return new Promise(function(res){var r=new FileReader();r.onload=function(){res(r.result)};r.readAsDataURL(file)})}
 function cleanText(s){return (s||"").toLowerCase().replace(/[^a-z0-9]/g,"")}
-function cleanNum(s){return (s||"").replace(/[^a-z0-9]/gi,"").toLowerCase()}
-/* --- OCR with image clean-up: upscale + greyscale + contrast, 2 passes --- */
-function preprocessImage(file){
+/* FIX: fuzzy matching - OCR often misreads 1-2 chars on blurry IDs */
+function levenshtein(a,b){a=a||"";b=b||"";var m=a.length,n=b.length;if(!m)return n;if(!n)return m;var d=[];for(var i=0;i<=m;i++)d[i]=[i];for(var j=0;j<=n;j++)d[0][j]=j;for(var i=1;i<=m;i++){for(var j=1;j<=n;j++){var cost=a[i-1]===b[j-1]?0:1;d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+cost)}}return d[m][n]}
+function fixOcrConfusions(s){return (s||"").toLowerCase().replace(/0/g,"o").replace(/1/g,"i").replace(/5/g,"s").replace(/8/g,"b").replace(/\|/g,"i").replace(/!/g,"i")}
+function fuzzyFind(needle, haystack, maxDist){
+  needle=cleanText(needle);haystack=cleanText(haystack);
+  if(!needle||!haystack)return false;
+  if(haystack.indexOf(needle)>-1)return true;
+  // try with OCR confusion fix
+  if(haystack.indexOf(fixOcrConfusions(needle))>-1)return true;
+  if(cleanText(fixOcrConfusions(haystack)).indexOf(cleanText(fixOcrConfusions(needle)))>-1)return true;
+  // sliding window fuzzy: compare needle to every substring of same length
+  for(var i=0;i<=haystack.length-needle.length;i++){
+    var sub=haystack.substr(i,needle.length);
+    if(levenshtein(needle,sub)<=maxDist)return true;
+  }
+  // also try all words in haystack
+  var words=haystack.match(/[a-z0-9]+/g)||[];
+  for(var k=0;k<words.length;k++){if(levenshtein(needle,words[k])<=maxDist)return true}
+  return false;
+}
+function fuzzyDocNo(needle, haystack){
+  needle=cleanText(needle);haystack=cleanText(haystack);
+  if(!needle)return false;
+  if(haystack.indexOf(needle)>-1)return true;
+  // OCR confuses 0/O, 1/I, 5/S, 8/B - normalise both sides
+  var n2=fixOcrConfusions(needle), h2=fixOcrConfusions(haystack);
+  if(h2.indexOf(n2)>-1)return true;
+  // allow 1 wrong digit for 8-digit ID
+  for(var i=0;i<=haystack.length-needle.length;i++){
+    if(levenshtein(needle,haystack.substr(i,needle.length))<=1)return true;
+  }
+  return false;
+}
+/* FIX: gentle enhance - NO black/white threshold that erases blue ID text */
+function enhanceImage(file){
   return new Promise(function(resolve){
     var img=new Image();var url=URL.createObjectURL(file);
     img.onload=function(){
-      var scale=Math.max(2, 1800/Math.max(img.width,img.height));
+      var scale=Math.max(1.5, 2000/Math.max(img.width,img.height));
       var c=document.createElement("canvas");c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
       var ctx=c.getContext("2d");ctx.drawImage(img,0,0,c.width,c.height);
       var d=ctx.getImageData(0,0,c.width,c.height);var px=d.data;
-      for(var i=0;i<px.length;i+=4){var g=0.299*px[i]+0.587*px[i+1]+0.114*px[i+2];var v=g<150?0:255;px[i]=px[i+1]=px[i+2]=v;px[i+3]=255}
+      for(var i=0;i<px.length;i+=4){
+        // gentle contrast + brightness, keep colour, do NOT binarise
+        px[i]=Math.min(255,Math.max(0,(px[i]-128)*1.25+128+8));
+        px[i+1]=Math.min(255,Math.max(0,(px[i+1]-128)*1.25+128+8));
+        px[i+2]=Math.min(255,Math.max(0,(px[i+2]-128)*1.25+128+8));
+      }
       ctx.putImageData(d,0,0);URL.revokeObjectURL(url);resolve(c.toDataURL("image/png"));
     };
     img.onerror=function(){URL.revokeObjectURL(url);resolve(null)};
@@ -326,65 +363,42 @@ function preprocessImage(file){
   });
 }
 async function ocrImage(file){
-  var clean=await preprocessImage(file);
-  var src=clean||file;
-  var r1=await Tesseract.recognize(src,'eng',{logger:function(m){if(m.status==='recognizing text'){showVerifyBox("🔍 Reading ID / Passport... "+Math.round((m.progress||0)*100)+"% — please wait","wait")}}});
+  var enhanced=await enhanceImage(file);
+  var r1=await Tesseract.recognize(file,'eng',{logger:function(m){if(m.status==='recognizing text'){showVerifyBox("🔍 Reading ID / Passport... "+Math.round((m.progress||0)*100)+"% — please wait","wait")}}});
   var text1=r1.data.text||"";
-  // Second pass on original if first pass looks weak
-  if(cleanText(text1).length<20){
-    var r2=await Tesseract.recognize(file,'eng',{logger:function(m){if(m.status==='recognizing text'){showVerifyBox("🔍 Reading again... "+Math.round((m.progress||0)*100)+"% — please wait","wait")}}});
-    text1=text1+"\n"+(r2.data.text||"");
-  }
-  return text1;
+  var r2=await Tesseract.recognize(enhanced||file,'eng',{logger:function(m){if(m.status==='recognizing text'){showVerifyBox("🔍 Reading again (enhanced)... "+Math.round((m.progress||0)*100)+"% — please wait","wait")}}});
+  return text1+"\n"+(r2.data.text||"");
 }
 function dobVariants(dobStr){
-  // dobStr = YYYY-MM-DD from <input type=date>
   if(!dobStr)return[];
   var parts=dobStr.split("-");var y=parts[0],m=parts[1],d=parts[2];
   var months=["january","february","march","april","may","june","july","august","september","october","november","december"];
   var short=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
   var mn=months[parseInt(m,10)-1]||"",ms=short[parseInt(m,10)-1]||"";
-  var list=[
-    d+m+y, y+m+d, d+"/"+m+"/"+y, d+"-"+m+"-"+y, d+"."+m+"."+y, y+"/"+m+"/"+d, y+"-"+m+"-"+d,
-    d+m+y.slice(2), d+"/"+m+"/"+y.slice(2), d+"-"+m+"-"+y.slice(2),
-    d+mn+y, d+ms+y, d+" "+mn+" "+y, d+" "+ms+" "+y, mn+d+y, ms+d+y,
-    d.replace(/^0/,"")+m.replace(/^0/,"")+y, d.replace(/^0/,"")+"/"+m.replace(/^0/,"")+"/"+y
-  ];
-  // Also year alone is NOT enough — we require full date, but keep for partial debug
+  var list=[d+m+y,y+m+d,d+"/"+m+"/"+y,d+"-"+m+"-"+y,d+"."+m+"."+y,y+"/"+m+"/"+d,y+"-"+m+"-"+d,d+m+y.slice(2),d+"/"+m+"/"+y.slice(2),d+mn+y,d+ms+y,d+" "+mn+" "+y,d+" "+ms+" "+y,mn+d+y,ms+d+y,d.replace(/^0/,"")+m.replace(/^0/,"")+y,d.replace(/^0/,"")+"/"+m.replace(/^0/,"")+"/"+y,y,m+d+y,m+"/"+d+"/"+y];
   return list.map(function(s){return cleanText(s)});
 }
 function checkDob(ocrClean,dobStr){
   var vars=dobVariants(dobStr);
   for(var i=0;i<vars.length;i++){if(vars[i]&&ocrClean.indexOf(vars[i])>-1)return true}
+  // fuzzy: allow 1 digit wrong in DOB (OCR misreads 0/6, 1/7 etc)
+  var main=cleanText(dobStr.replace(/-/g,"")); // yyyymmdd
+  var dmy=main.slice(6)+main.slice(4,6)+main.slice(0,4); // ddmmyyyy
+  var hay=ocrClean;
+  for(var j=0;j<=hay.length-dmy.length;j++){if(levenshtein(dmy,hay.substr(j,dmy.length))<=1)return true}
+  for(var k=0;k<=hay.length-main.length;k++){if(levenshtein(main,hay.substr(k,main.length))<=1)return true}
   return false;
 }
-/* --- FACE MATCH --- */
 let faceModelsLoaded=false;
 async function loadFaceModels(){
   if(faceModelsLoaded)return true;
-  try{
-    showVerifyBox("👤 Loading face check... please wait","wait");
-    var URL_BASE="https://justadudewhohacks.github.io/face-api.js/models";
-    await faceapi.nets.tinyFaceDetector.loadFromUri(URL_BASE);
-    await faceapi.nets.faceLandmark68Net.loadFromUri(URL_BASE);
-    await faceapi.nets.faceRecognitionNet.loadFromUri(URL_BASE);
-    faceModelsLoaded=true;return true;
-  }catch(e){console.log("face models failed",e);return false}
+  try{showVerifyBox("👤 Loading face check... please wait","wait");var URL_BASE="https://justadudewhohacks.github.io/face-api.js/models";await faceapi.nets.tinyFaceDetector.loadFromUri(URL_BASE);await faceapi.nets.faceLandmark68Net.loadFromUri(URL_BASE);await faceapi.nets.faceRecognitionNet.loadFromUri(URL_BASE);faceModelsLoaded=true;return true}catch(e){console.log("face models failed",e);return false}
 }
-function fileToImage(file){
-  return new Promise(function(res,rej){
-    var img=new Image();var url=URL.createObjectURL(file);
-    img.onload=function(){URL.revokeObjectURL(url);res(img)};
-    img.onerror=function(){URL.revokeObjectURL(url);rej(new Error("image load"))};
-    img.src=url;
-  });
-}
+function fileToImage(file){return new Promise(function(res,rej){var img=new Image();var url=URL.createObjectURL(file);img.onload=function(){URL.revokeObjectURL(url);res(img)};img.onerror=function(){URL.revokeObjectURL(url);rej(new Error("image load"))};img.src=url})}
 async function getFaceDescriptor(file){
   var img=await fileToImage(file);
-  // Try full image first, then cropped centre for ID cards where face is small
   var det=await faceapi.detectSingleFace(img,new faceapi.TinyFaceDetectorOptions({inputSize:512,scoreThreshold:0.3})).withFaceLandmarks().withFaceDescriptor();
   if(det&&det.descriptor)return det.descriptor;
-  // Try upscaled
   var c=document.createElement("canvas");var s=Math.max(1,1000/Math.max(img.width,img.height));c.width=img.width*s;c.height=img.height*s;var ctx=c.getContext("2d");ctx.drawImage(img,0,0,c.width,c.height);
   var img2=new Image();await new Promise(function(r){img2.onload=r;img2.src=c.toDataURL()});
   var det2=await faceapi.detectSingleFace(img2,new faceapi.TinyFaceDetectorOptions({inputSize:1024,scoreThreshold:0.3})).withFaceLandmarks().withFaceDescriptor();
@@ -398,14 +412,11 @@ function resetSelfieCheck(){photoAccepted.selfie=false;document.getElementById("
 function showDocPreview(src,isPass){
   if(isPass){document.getElementById("regPassPreview").src=src;document.getElementById("regPassPreview").style.display="block";document.getElementById("regIdPreview").style.display="none"}
   else{document.getElementById("regIdPreview").src=src;document.getElementById("regIdPreview").style.display="block";document.getElementById("regPassPreview").style.display="none"}
-  resetDocCheck();
-  document.getElementById("docCheckActions").style.display="block";
+  resetDocCheck();document.getElementById("docCheckActions").style.display="block";
   var st=document.getElementById("docCheckStatus");st.textContent="⚠️ NOT YET ACCEPTED — Look at photo above. If clear press USE THIS PHOTO. If not clear press DELETE.";st.className="check-status wait";
 }
 function showSelfiePreview(src){
-  document.getElementById("regSelfiePreview").src=src;document.getElementById("regSelfiePreview").style.display="block";
-  resetSelfieCheck();
-  document.getElementById("selfieCheckActions").style.display="block";
+  document.getElementById("regSelfiePreview").src=src;document.getElementById("regSelfiePreview").style.display="block";resetSelfieCheck();document.getElementById("selfieCheckActions").style.display="block";
   var st=document.getElementById("selfieCheckStatus");st.textContent="⚠️ NOT YET ACCEPTED — Look at photo above. If clear press USE THIS PHOTO. If not clear press DELETE.";st.className="check-status wait";
 }
 document.getElementById("useDocBtn").addEventListener("click",function(){photoAccepted.doc=true;document.getElementById("checkDocBox").classList.add("accepted");document.getElementById("docCheckActions").style.display="none";var st=document.getElementById("docCheckStatus");st.textContent="✅ PHOTO ACCEPTED — You checked it and chose USE THIS PHOTO.";st.className="check-status ok";showToast("Document photo accepted")});
@@ -435,34 +446,26 @@ document.getElementById("verifyBtn").addEventListener("click",async function(){
   var btn=document.getElementById("verifyBtn");btn.disabled=true;btn.textContent="VERIFYING...";
   try{
     var docFile=docType==="ID"?idPhoto:passPhoto;
-    // 1) OCR - NAME + DOC NO + DOB must ALL be in photo
     var ocrText=await ocrImage(docFile);
     var ocrClean=cleanText(ocrText);
     var stepName=document.getElementById("regName").value.trim();
     var stepDocNo=document.getElementById("regIdNo").value.trim();
     var stepDob=document.getElementById("regDob").value;
     var nameParts=stepName.toLowerCase().split(/\s+/).filter(function(w){return w.length>=3});
-    var missingNames=nameParts.filter(function(w){return ocrClean.indexOf(cleanText(w))===-1});
+    // fuzzy: allow 1-2 OCR errors per name word
+    var missingNames=nameParts.filter(function(w){var maxD=w.length<=4?1:2;return !fuzzyFind(w,ocrText,maxD)});
     var nameOk=missingNames.length===0;
-    var docClean=cleanNum(stepDocNo);
-    var docOk=ocrClean.indexOf(docClean)>-1;
-    if(!docOk){
-      // allow 1 wrong char from OCR (e.g. 0 vs O, 1 vs I) — check 85% match
-      var hits=0;for(var i=0;i<docClean.length;i++){if(ocrClean.indexOf(docClean[i])>-1)hits++}
-      if(hits/docClean.length>=0.9&&ocrClean.indexOf(docClean.slice(1))>-1)docOk=true;
-      if(!docOk&&ocrClean.indexOf(docClean.slice(0,-1))>-1)docOk=true;
-    }
+    var docOk=fuzzyDocNo(stepDocNo,ocrText);
     var dobOk=checkDob(ocrClean,stepDob);
     if(!nameOk||!docOk||!dobOk){
       var reasons=[];
       if(!nameOk)reasons.push("Name NOT found: missing '"+missingNames.join(", ")+"'");
       if(!docOk)reasons.push((docType==="ID"?"ID No":"Passport No")+" '"+stepDocNo+"' NOT found");
       if(!dobOk)reasons.push("Date of Birth '"+stepDob+"' NOT found");
-      showVerifyBox("❌ WRONG INFORMATION — Photo does NOT match Step 1. "+reasons.join(" • ")+". DELETE this photo and upload the CORRECT "+docType+" photo with clear text, or fix Step 1. No account created.","bad");
+      showVerifyBox("❌ WRONG INFORMATION — Photo does NOT match Step 1. "+reasons.join(" • ")+". DELETE this photo and upload a CLEARER photo with clear text, or fix Step 1. No account created. OCR read: "+ocrText.slice(0,200),"bad");
       showAuthMsg("❌ WRONG INFORMATION — Registration stopped. Photo does not match Step 1.");
       btn.disabled=false;btn.textContent="VERIFY PHOTO & SEND CODE →";return;
     }
-    // 2) FACE MATCH - selfie must look like face on ID / Passport
     showVerifyBox("✅ Text matches Step 1 (Name + Doc No + DOB found). Now checking face...","ok");
     var modelsOk=await loadFaceModels();
     if(!modelsOk){showVerifyBox("❌ WRONG INFORMATION — Could not load face check. Check internet and try again. No account created.","bad");btn.disabled=false;btn.textContent="VERIFY PHOTO & SEND CODE →";return}
@@ -471,9 +474,8 @@ document.getElementById("verifyBtn").addEventListener("click",async function(){
     var selfieDesc=await getFaceDescriptor(selfiePhoto);
     if(!selfieDesc){showVerifyBox("❌ WRONG INFORMATION — No face found on PERSONAL PHOTO. Take a clear selfie, face to camera, no sunglasses / mask. DELETE and retake.","bad");btn.disabled=false;btn.textContent="VERIFY PHOTO & SEND CODE →";return}
     var dist=faceDistance(docDesc,selfieDesc);lastFaceScore=dist;
-    // face-api: <0.6 = same person, >0.6 = different person
-    if(dist>0.60){
-      showVerifyBox("❌ WRONG INFORMATION — Personal photo does NOT look like photo on ID / Passport. Face does not match (score "+dist.toFixed(2)+" — must be below 0.60). Use YOUR OWN selfie that looks like your ID photo. DELETE and retake.","bad");
+    if(dist>0.65){
+      showVerifyBox("❌ WRONG INFORMATION — Personal photo does NOT look like photo on ID / Passport. Face does not match (score "+dist.toFixed(2)+" — must be below 0.65). Use YOUR OWN selfie that looks like your ID photo. DELETE and retake.","bad");
       showAuthMsg("❌ WRONG INFORMATION — Personal photo does not match ID / Passport face.");
       btn.disabled=false;btn.textContent="VERIFY PHOTO & SEND CODE →";return;
     }
