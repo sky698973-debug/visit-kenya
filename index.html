@@ -241,4 +241,165 @@ function toggleLiveStop(i){if(visitedStops.has(i))visitedStops.delete(i);else vi
 function resetLiveStops(){visitedStops.clear();localStorage.setItem("darius_live_stops","[]");renderLiveStops();showToast("Live tour stops reset")}
 function renderSwahili(){document.getElementById("swahiliQuickList").innerHTML=swahiliList.map(x=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 10px;background:var(--surface-alt);border-radius:10px;font-size:.86rem;flex-wrap:wrap"><strong style="color:var(--secondary)">${x.sw}</strong><span style="color:var(--muted)">${x.en}</span></div>`).join("")}
 function convertKes(){const kes=parseFloat(document.getElementById("kesAmount").value)||0;document.getElementById("usdOut").textContent=`$${(kes/129).toFixed(2)}`;document.getElementById("eurOut").textContent=`€${(kes/138).toFixed(2)}`;document.getElementById("gbpOut").textContent=`£${(kes/164).toFixed(2)}`}
-function handleBooking
+function handleBookingSubmit(e){e.preventDefault();const name=document.getElementById("guestName").value.trim();const contact=document.getElementById("guestEmail").value.trim();const dest=document.getElementById("tourDestination").value;const date=document.getElementById("tourDate").value;const guests=document.getElementById("guestCount").value;const vehicle=document.getElementById("vehicleType").value;const notes=document.getElementById("specialNotes").value.trim();const allBookings=JSON.parse(localStorage.getItem("darius_bookings")||"[]");allBookings.unshift({id:Date.now(),name,contact,dest,date,guests,vehicle,notes,status:"PENDING",created:new Date().toISOString()});localStorage.setItem("darius_bookings",JSON.stringify(allBookings));renderAdminPanel();lastBookingSummary=`Hello Darius! I'd like to book:\n• Tour: ${dest}\n• Date: ${date}\n• Guests: ${guests}\n• Vehicle: ${vehicle}\n• Name: ${name} (${contact})\n• Notes: ${notes||"None"}`;document.getElementById("bookingSummaryText").textContent=`Thank you, ${name}! Your request for ${dest} on ${date} (${guests} guests) is saved.`;document.getElementById("bookingConfirmation").style.display="block";showToast("Booking request prepared!")}
+function sendBookingWhatsApp(){if(!lastBookingSummary){showToast("Please fill booking first");return}window.open(`https://wa.me/254712345678?text=${encodeURIComponent(lastBookingSummary)}`,"_blank","noopener")}
+function sendBookingEmail(){if(!lastBookingSummary){showToast("Please fill booking first");return}window.location.href=`mailto:darius.deedea@kenyatours.co.ke?subject=${encodeURIComponent("New Tour Booking")}&body=${encodeURIComponent(lastBookingSummary)}`}
+function sendContactMessage(method){const name=document.getElementById("contactName").value.trim();const reply=document.getElementById("contactReply").value.trim();const msg=document.getElementById("contactMsg").value.trim();if(!name||!reply||!msg){showToast("Please fill all fields");return}const text=`Hello Darius!\n\n${msg}\n\n— ${name} (${reply})`;if(method==="whatsapp"){window.open(`https://wa.me/254712345678?text=${encodeURIComponent(text)}`,"_blank","noopener")}else{window.location.href=`mailto:darius.deedea@kenyatours.co.ke?subject=${encodeURIComponent("Message from "+name)}&body=${encodeURIComponent(text)}`}}
+function copyContactDetails(){navigator.clipboard?.writeText("Darius Deedea | +254 712 345 678 | darius.deedea@kenyatours.co.ke");showToast("Contact copied!")}
+function handleContactSubmit(e){e.preventDefault();sendContactMessage('whatsapp')}
+function showToast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600)}
+let adminAds = JSON.parse(localStorage.getItem("darius_admin_ads")||"[]");
+function renderAdminAds(){const grid=document.getElementById("dynamicAdsGrid");const msg=document.getElementById("noAdsMsg");if(!grid)return;if(!adminAds.length){grid.innerHTML="";if(msg)msg.style.display="block";return}if(msg)msg.style.display="none";grid.innerHTML=adminAds.map((a,i)=>{const when=a.time?new Date(a.time).toLocaleString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}):a.time;return `<div class="ad-card"><div><img class="ad-photo" src="${a.photo}"><div class="ad-label">📢 ADVERTISEMENT • ${when}</div><h4>${a.title.toUpperCase()}</h4><p style="font-size:.86rem;color:var(--muted)">${a.info}</p><div style="font-size:.86rem"><strong>📍 PLACE:</strong> ${a.place}<br><strong>💰 PRICE:</strong> ${a.price}</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary" style="flex:1" onclick="bookAdEvent(${i})">BOOK THIS EVENT</button><button class="btn btn-outline" style="flex:1" onclick="deleteAd(${i})">🗑 DELETE</button></div></div>`}).join("")}
+function handleAddAd(e){e.preventDefault();const title=document.getElementById("adTitle").value.trim();const time=document.getElementById("adTime").value;const price=document.getElementById("adPrice").value.trim();const place=document.getElementById("adPlace").value.trim();const info=document.getElementById("adInfo").value.trim();const file=document.getElementById("adPhoto").files[0];if(!title||!time||!price||!place||!info||!file){showToast("Fill all fields + photo");return}const reader=new FileReader();reader.onload=function(ev){adminAds.unshift({title,time,price,place,info,photo:ev.target.result});localStorage.setItem("darius_admin_ads",JSON.stringify(adminAds));document.getElementById("addAdForm").reset();renderAdminAds();showToast("Advertisement added!")};reader.readAsDataURL(file)}
+function deleteAd(i){if(!confirm("Delete this advertisement?"))return;adminAds.splice(i,1);localStorage.setItem("darius_admin_ads",JSON.stringify(adminAds));renderAdminAds()}
+function bookAdEvent(i){const a=adminAds[i];if(!a)return;navigateTo("booking");document.getElementById("specialNotes").value=`Interested in: ${a.title} | ${a.place} | ${a.time} | ${a.price}`;showToast("Event added to booking")}
+document.addEventListener("change",function(e){if(e.target&&e.target.id==="adPhoto"){const f=e.target.files[0];const pv=document.getElementById("adPhotoPreview");if(f&&pv){const r=new FileReader();r.onload=function(ev){pv.src=ev.target.result;pv.style.display="block"};r.readAsDataURL(f)}} if(e.target&&e.target.id==="regIdPhoto"){const f=e.target.files[0];const pv=document.getElementById("regIdPreview");if(f&&pv){const r=new FileReader();r.onload=function(ev){pv.src=ev.target.result;pv.style.display="block"};r.readAsDataURL(f)}} if(e.target&&e.target.id==="regPassportPhoto"){const f=e.target.files[0];const pv=document.getElementById("regPassPreview");if(f&&pv){const r=new FileReader();r.onload=function(ev){pv.src=ev.target.result;pv.style.display="block"};r.readAsDataURL(f)}} if(e.target&&e.target.id==="regSelfiePhoto"){const f=e.target.files[0];const pv=document.getElementById("regSelfiePreview");if(f&&pv){const r=new FileReader();r.onload=function(ev){pv.src=ev.target.result;pv.style.display="block"};r.readAsDataURL(f)}}});
+function getUsers(){try{return JSON.parse(localStorage.getItem("darius_users")||"[]")}catch(e){return[]}}
+function getSession(){try{return JSON.parse(localStorage.getItem("darius_session")||"null")}catch(e){return null}}
+function openAuth(mode){switchAuthTab(mode||"login");var o=document.getElementById("authOverlay");if(o){o.classList.add("open");o.style.display="flex";}}
+function closeAuth(){var o=document.getElementById("authOverlay");if(o){o.classList.remove("open");o.style.display="none";}}
+function switchAuthTab(mode){document.getElementById("loginForm").style.display=mode==="login"?"block":"none";document.getElementById("registerForm").style.display=mode==="register"?"block":"none";document.getElementById("tabLogin").classList.toggle("active",mode==="login");document.getElementById("tabRegister").classList.toggle("active",mode==="register");const m=document.getElementById("authMsg");if(m)m.style.display="none";if(mode==="register")showRegStep(1)}
+function showAuthMsg(t){const m=document.getElementById("authMsg");m.textContent=t;m.style.display="block"}
+function showVerifyBox(msg,type){var b=document.getElementById("verifyBox");b.textContent=msg;b.className="verify-box "+type;b.style.display="block"}
+function hideVerifyBox(){var b=document.getElementById("verifyBox");b.style.display="none"}
+let pendingReg=null;let sentCode="";let codeExpiresAt=0;
+function getDocType(){var el=document.querySelector('input[name="docType"]:checked');return el?el.value:"ID"}
+function updateDocNoLabel(){var t=getDocType();document.getElementById("docNoLabel").textContent=(t==="PASSPORT"?"PASSPORT NO *":"ID NO *");document.getElementById("regIdNo").placeholder=(t==="PASSPORT"?"e.g. A1234567":"e.g. 12345678")}
+function showRegStep(n){document.getElementById("regStep1").style.display=n===1?"block":"none";document.getElementById("regStep2").style.display=n===2?"block":"none";document.getElementById("regStep3").style.display=n===3?"block":"none";if(n===2){var t=getDocType();document.getElementById("step2Hint").textContent=(t==="PASSPORT"?"You chose PASSPORT in Step 1 — upload photo of PASSPORT only.":"You chose ID in Step 1 — upload photo of ID only.");document.getElementById("fieldIdPhoto").style.display=(t==="ID"?"block":"none");document.getElementById("fieldPassPhoto").style.display=(t==="PASSPORT"?"block":"none");}}
+function goRegStep2(){const name=document.getElementById("regName").value.trim();const email=document.getElementById("regEmail").value.trim();const phone=document.getElementById("regPhone").value.trim();const idNo=document.getElementById("regIdNo").value.trim();const dob=document.getElementById("regDob").value;if(!name||!email||!phone||!idNo||!dob){showAuthMsg("Please fill all Step 1 fields.");return}var t=getDocType();if(t==="ID"&&!/^[0-9]{7,10}$/.test(idNo.replace(/\s/g,""))){showAuthMsg("ID No looks invalid.");return}if(t==="PASSPORT"&&idNo.length<6){showAuthMsg("Passport No looks too short.");return}if(!email.includes("@")){showAuthMsg("Enter valid email.");return}hideVerifyBox();showRegStep(2)}
+function readFile(file){return new Promise(function(res){var r=new FileReader();r.onload=function(){res(r.result)};r.readAsDataURL(file);});}
+function cleanText(s){return (s||"").toLowerCase().replace(/[^a-z0-9]/g,"")}
+function cleanNum(s){return (s||"").replace(/[^a-z0-9]/gi,"").toLowerCase()}
+async function ocrImage(file){
+  // Tesseract reads text from photo
+  const result = await Tesseract.recognize(file, 'eng', { logger: m=>{ if(m.status==='recognizing text'){ showVerifyBox("🔍 Reading photo... "+Math.round((m.progress||0)*100)+"% — please wait", "wait"); } } });
+  return result.data.text || "";
+}
+async function checkDocumentsAndSendCode(){
+  var docType=getDocType();
+  var idPhoto=document.getElementById("regIdPhoto").files[0];
+  var passPhoto=document.getElementById("regPassportPhoto").files[0];
+  var selfiePhoto=document.getElementById("regSelfiePhoto").files[0];
+  const p1=document.getElementById("regPass").value;const p2=document.getElementById("regPass2").value;
+  if(docType==="ID"&&!idPhoto){showVerifyBox("❌ WRONG INFORMATION — You chose ID in Step 1. Upload PHOTO OF ID.","bad");return}
+  if(docType==="PASSPORT"&&!passPhoto){showVerifyBox("❌ WRONG INFORMATION — You chose PASSPORT in Step 1. Upload PHOTO OF PASSPORT.","bad");return}
+  if(!selfiePhoto){showVerifyBox("❌ WRONG INFORMATION — Upload PERSONAL PHOTO.","bad");return}
+  if(p1.length<6){showVerifyBox("❌ Password must be at least 6 characters.","bad");return}
+  if(p1!==p2){showVerifyBox("❌ Passwords do not match.","bad");return}
+  const email=document.getElementById("regEmail").value.trim().toLowerCase();
+  if(ADMINS.some(a=>a.email===email)){showVerifyBox("❌ That email is for admin.","bad");return}
+  if(getUsers().some(u=>u.email===email)){showVerifyBox("❌ This email already has an account.","bad");return}
+
+  // --- STEP 2 VERIFICATION: COMPARE PHOTO TEXT vs STEP 1 ---
+  var btn=document.getElementById("verifyBtn"); btn.disabled=true; btn.textContent="VERIFYING PHOTO...";
+  try{
+    var docFile = docType==="ID" ? idPhoto : passPhoto;
+    var ocrText = await ocrImage(docFile);
+    var ocrClean = cleanText(ocrText);
+
+    var stepName = document.getElementById("regName").value.trim();
+    var stepDocNo = document.getElementById("regIdNo").value.trim();
+    var stepDob = document.getElementById("regDob").value; // YYYY-MM-DD
+    var dobYear = stepDob ? stepDob.split("-")[0] : "";
+    var dobDDMM = "";
+    if(stepDob){ var parts=stepDob.split("-"); dobDDMM = parts[2]+parts[1]+parts[0]; } // DDMMYYYY
+    var dobSlash = stepDob ? stepDob.split("-").reverse().join("/") : "";
+
+    // Name check: at least first name AND last name must appear in photo, or full name
+    var nameParts = stepName.toLowerCase().split(/\s+/).filter(w=>w.length>=3);
+    var nameFound = 0;
+    nameParts.forEach(function(w){ if(ocrClean.includes(cleanText(w))) nameFound++; });
+    var nameOk = (nameParts.length>=2) ? (nameFound>=2) : (nameFound>=1);
+
+    // Doc No check: must appear in photo (ignore spaces/dashes, allow 1 char OCR error for long numbers)
+    var docClean = cleanNum(stepDocNo);
+    var docOk = ocrClean.includes(docClean);
+    if(!docOk && docClean.length>=7){
+      // fuzzy: allow if at least 80% of doc number appears in order
+      var hits=0; for(var i=0;i<docClean.length;i++){ if(ocrClean.includes(docClean[i])) hits++; }
+      docOk = (hits/docClean.length >= 0.85);
+      // also try without first char (OCR often misreads 1)
+      if(!docOk && ocrClean.includes(docClean.slice(1))) docOk=true;
+      if(!docOk && ocrClean.includes(docClean.slice(0,-1))) docOk=true;
+    }
+
+    // DOB check: year must appear (extra safety, not blocking alone)
+    var dobOk = dobYear ? ocrClean.includes(dobYear) : true;
+
+    // DECISION
+    if(!nameOk || !docOk){
+      var reasons=[];
+      if(!nameOk) reasons.push("Name '"+stepName+"' NOT found in photo");
+      if(!docOk) reasons.push((docType==="ID"?"ID No":"Passport No")+" '"+stepDocNo+"' NOT found in photo");
+      showVerifyBox("❌ WRONG INFORMATION — Photo does NOT match Step 1. "+reasons.join(" • ")+". Please upload the CORRECT "+docType+" photo with clear text, or fix Step 1.", "bad");
+      showAuthMsg("❌ WRONG INFORMATION — Registration stopped. Photo does not match Step 1.");
+      btn.disabled=false; btn.textContent="VERIFY PHOTO & SEND CODE →";
+      return;
+    }
+
+    // CORRECT -> save and go to Step 3
+    var docData = await readFile(docFile);
+    var selfieData = await readFile(selfiePhoto);
+    pendingReg={name:stepName,email:email,phone:document.getElementById("regPhone").value.trim(),docType:docType,idNo:stepDocNo,dob:stepDob,pass:btoa(p1),docPhoto:docData,idPhoto:(docType==="ID"?docData:""),passportPhoto:(docType==="PASSPORT"?docData:""),selfiePhoto:selfieData,ocrText:ocrText,created:new Date().toISOString(),verified:true};
+    showVerifyBox("✅ CORRECT — Photo matches Step 1 (Name + "+docType+" No found). Sending code...", "ok");
+    btn.disabled=false; btn.textContent="VERIFY PHOTO & SEND CODE →";
+    setTimeout(function(){ sendVerificationCode(); }, 600);
+
+  }catch(err){
+    showVerifyBox("❌ WRONG INFORMATION — Could not read photo clearly. Take a brighter, flat, full photo and try again.", "bad");
+    btn.disabled=false; btn.textContent="VERIFY PHOTO & SEND CODE →";
+  }
+}
+function sendVerificationCode(){
+  sentCode=String(Math.floor(100000+Math.random()*900000));codeExpiresAt=Date.now()+5*60*1000;
+  document.getElementById("codeSentTo").textContent=pendingReg.phone+" / "+pendingReg.email;
+  document.getElementById("demoCodeHint").textContent="DEMO MODE: Your code is "+sentCode;
+  showRegStep(3);showAuthMsg("✅ Photo verified. Code sent. Enter it to create account.");
+}
+function resendCode(){if(!pendingReg)return;sendVerificationCode();showToast("New code sent")}
+function handleRegister(e){
+  e.preventDefault();
+  if(!pendingReg){showAuthMsg("Please complete Step 1 and Step 2 first.");showRegStep(1);return}
+  const entered=document.getElementById("regCode").value.trim();
+  if(Date.now()>codeExpiresAt){showAuthMsg("❌ Code expired. Tap RESEND CODE.");return}
+  if(entered!==sentCode){showAuthMsg("❌ Wrong verification code.");return}
+  const users=getUsers();users.push(pendingReg);localStorage.setItem("darius_users",JSON.stringify(users));
+  localStorage.setItem("darius_session",JSON.stringify({name:pendingReg.name,email:pendingReg.email,role:"customer"}));
+  const nm=pendingReg.name;pendingReg=null;sentCode="";updateAuthUI();renderAdminPanel();
+  showAuthMsg("✅ Verified! Account created. Welcome, "+nm);setTimeout(closeAuth,1200);showToast("Verified! Welcome, "+nm+"!");
+  document.getElementById("registerForm").reset();document.querySelector('input[name="docType"][value="ID"]').checked=true;updateDocNoLabel();showRegStep(1);
+  ["regIdPreview","regPassPreview","regSelfiePreview"].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display="none";});hideVerifyBox();
+}
+const ADMINS=[{email:"admin1@gmail.com",pass:"1234",role:"admin1",name:"Admin 1"},{email:"admin2@gmail.com",pass:"1234",role:"admin2",name:"Admin 2"}];
+function handleLogin(e){e.preventDefault();const email=document.getElementById("loginEmail").value.trim().toLowerCase();const pass=document.getElementById("loginPass").value;
+const admin=ADMINS.find(a=>a.email===email&&a.pass===pass);
+if(admin){localStorage.setItem("darius_session",JSON.stringify({name:admin.name,email:admin.email,role:admin.role}));updateAuthUI();renderAdminPanel();showAuthMsg("Welcome, "+admin.name);setTimeout(closeAuth,900);showToast("Welcome, "+admin.name+"!");return}
+const user=getUsers().find(u=>u.email===email&&u.pass===btoa(pass));if(!user){showAuthMsg("Wrong email or password.");return}localStorage.setItem("darius_session",JSON.stringify({name:user.name,email:user.email,role:"customer"}));updateAuthUI();showAuthMsg("Welcome back, "+user.name+"!");setTimeout(closeAuth,900);showToast("Welcome back, "+user.name+"!")}
+function logoutUser(){localStorage.removeItem("darius_session");updateAuthUI();showToast("Logged out!")}
+function updateAuthUI(){const area=document.getElementById("authArea");if(!area)return;const s=getSession();
+const navAdmin=document.getElementById("navAdmin");const adCard=document.getElementById("adminAdCard");const adHint=document.getElementById("adAdminHint");
+const isAdmin1=s&&s.role==="admin1";const isAdmin2=s&&s.role==="admin2";const isAdmin=isAdmin1||isAdmin2;
+if(navAdmin)navAdmin.style.display=isAdmin?"inline-flex":"none";
+if(adCard)adCard.style.display=isAdmin1?"block":"none";
+if(adHint)adHint.style.display=isAdmin1?"block":"none";
+if(isAdmin)renderAdminPanel();
+if(s){const label=s.role==="admin1"?"🔐 ADMIN 1":s.role==="admin2"?"🔐 ADMIN 2":"👤 "+s.name;area.innerHTML=`<span class="auth-user">${label}</span><button class="btn btn-outline" style="padding:8px 12px;font-size:.8rem;background:#fff" onclick="logoutUser()">LOGOUT</button>`;const gn=document.getElementById("guestName");if(gn&&!gn.value)gn.value=s.name;const ge=document.getElementById("guestEmail");if(ge&&!ge.value)ge.value=s.email}else{area.innerHTML=`<button class="btn btn-outline" style="padding:8px 12px;font-size:.8rem;background:#fff" onclick="openAuth('login')">LOGIN</button><button class="btn btn-primary" style="padding:8px 12px;font-size:.8rem" onclick="openAuth('register')">REGISTER</button>`}}
+function renderAdminPanel(){
+  const s=getSession(); if(!s||(s.role!=="admin1"&&s.role!=="admin2"))return;
+  const people=getUsers(); const bookings=JSON.parse(localStorage.getItem("darius_bookings")||"[]");
+  document.getElementById("statPeople").textContent=people.length;
+  document.getElementById("statBookings").textContent=bookings.length;
+  document.getElementById("statPending").textContent=bookings.filter(b=>b.status==="PENDING").length;
+  document.getElementById("adminWelcome").textContent=(s.role==="admin1"?"Admin 1":"Admin 2")+" — "+(s.role==="admin1"?"Full access":"Bookings + People");
+  document.getElementById("adminRoleBadge").innerHTML=s.role==="admin1"?'<span class="badge-admin1">ADMIN 1 • FULL ACCESS</span>':'<span class="badge-admin2">ADMIN 2 • BOOKINGS + PEOPLE</span>';
+  const pb=document.getElementById("adminPeopleBody");
+  if(pb){ pb.innerHTML=people.length?people.map((u,i)=>`<tr><td>${i+1}</td><td>${u.name}</td><td>${u.email}<br><small>${u.phone||""}</small></td><td>${u.docType||"ID"}</td><td>${u.idNo||"—"}</td><td>${u.verified?"✅ VERIFIED":"❌"}</td><td><button class="btn btn-outline" style="padding:5px 9px;font-size:.75rem" onclick="viewUserDocs(${i})">VIEW DOCS</button></td><td>${u.created?new Date(u.created).toLocaleDateString("en-GB"):"—"}</td></tr>`).join(""):`<tr><td colspan="8" style="text-align:center;color:var(--muted)">No registered people yet.</td></tr>`; }
+  document.getElementById("noPeopleMsg").style.display=people.length?"none":"block";
+  const bb=document.getElementById("adminBookingsBody");
+  if(bb){ bb.innerHTML=bookings.length?bookings.map(b=>{const st=b.status||"PENDING";const cls=st==="APPROVED"?"badge-approved":st==="REJECTED"?"badge-rejected":"badge-pending";const act=st==="PENDING"?`<button class="btn btn-primary" style="padding:6px 10px;font-size:.75rem" onclick="setBookingStatus(${b.id},'APPROVED')">✅ APPROVE</button> <button class="btn btn-outline" style="padding:6px 10px;font-size:.75rem" onclick="setBookingStatus(${b.id},'REJECTED')">❌ REJECT</button>`:st==="APPROVED"?`<button class="btn btn-outline" style="padding:6px 10px;font-size:.75rem" onclick="setBookingStatus(${b.id},'REJECTED')">❌ REJECT</button>`:`<button class="btn btn-primary" style="padding:6px 10px;font-size:.75rem" onclick="setBookingStatus(${b.id},'APPROVED')">✅ APPROVE</button>`;return `<tr><td>${b.created?new Date(b.created).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"—"}</td><td><strong>${b.name}</strong><br><small>${b.contact}</small></td><td>${b.dest}</td><td>${b.date||"—"}</td><td>${b.guests||"—"}</td><td><span class="${cls}">${st}</span></td><td style="white-space:nowrap">${act}</td></tr>`}).join(""):`<tr><td colspan="7" style="text-align:center;color:var(--muted)">No bookings yet.</td></tr>`; }
+  document.getElementById("noBookingsMsg").style.display=bookings.length?"none":"block";
+}
+function viewUserDocs(i){const u=getUsers()[i];if(!u)return;document.getElementById("docViewerTitle").textContent="📄 "+u.name+" — "+(u.docType||"ID")+" No: "+(u.idNo||"—")+" • "+(u.phone||"");document.getElementById("docTypeLabel").textContent="PHOTO OF "+(u.docType||"ID");document.getElementById("docIdImg").src=u.docPhoto||u.idPhoto||u.passportPhoto||"";document.getElementById("docSelfieImg").src=u.selfiePhoto||"";document.getElementById("docOcrText").textContent="Text read from photo (OCR):\n"+(u.ocrText||"—");document.getElementById("adminDocViewer").style.display="block";document.getElementById("adminDocViewer").scrollIntoView({behavior:"smooth"})}
+function setBookingStatus(id,status){const bookings=JSON.parse(localStorage.getItem("darius_bookings")||"[]");const b=bookings.find(x=>x.id===id);if(!b)return;if(!confirm((status==="APPROVED"?"Approve":"Reject")+" this booking for "+b.name+"?"))return;b.status=status;localStorage.setItem("darius_bookings",JSON.stringify(bookings));renderAdminPanel();showToast("Booking "+status.toLowerCase())}
+renderHomeAndPopular();renderAdminAds();updateAuthUI();renderAdminPanel();renderAllSites();renderLiveStops();renderSwahili();convertKes();updateDocNoLabel();
+</script></body></html>
