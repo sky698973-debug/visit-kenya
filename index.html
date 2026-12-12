@@ -283,4 +283,58 @@ function checkDocumentsAndSendCode(){
   if(ADMINS.some(a=>a.email===email)){showAuthMsg("That email is reserved for an admin. Please login instead.");return}
   if(getUsers().some(u=>u.email===email)){showAuthMsg("This email already has an account. Please login.");return}
   const r1=new FileReader(),r2=new FileReader();
-  r1.onload=()=>{r2.onload=()=>{pendingReg={name:document.getElementById("regName").value.trim(),email:email,phone:document.getElementById("regPhone").value.trim(),idNo:idNo,dob:document.get
+  r1.onload=()=>{r2.onload=()=>{pendingReg={name:document.getElementById("regName").value.trim(),email:email,phone:document.getElementById("regPhone").value.trim(),idNo:idNo,dob:document.getElementById("regDob").value,pass:btoa(p1),idPhoto:r1.result,passportPhoto:r2.result,created:new Date().toISOString(),verified:true};sendVerificationCode()};r2.readAsDataURL(passPhoto)};r1.readAsDataURL(idPhoto);
+}
+function sendVerificationCode(){
+  sentCode=String(Math.floor(100000+Math.random()*900000));codeExpiresAt=Date.now()+5*60*1000;
+  document.getElementById("codeSentTo").textContent=pendingReg.phone+" / "+pendingReg.email;
+  document.getElementById("demoCodeHint").textContent="DEMO MODE (no SMS backend yet): Your code is "+sentCode+" — delete this line once real SMS is connected.";
+  showRegStep(3);showAuthMsg("✅ Documents match. Verification code sent. Enter it to continue.");
+}
+function resendCode(){if(!pendingReg)return;sendVerificationCode();showToast("New code sent")}
+function handleRegister(e){
+  e.preventDefault();
+  if(!pendingReg){showAuthMsg("Please complete Step 1 and Step 2 first.");showRegStep(1);return}
+  const entered=document.getElementById("regCode").value.trim();
+  if(Date.now()>codeExpiresAt){showAuthMsg("❌ Code expired. Tap RESEND CODE.");return}
+  if(entered!==sentCode){showAuthMsg("❌ Wrong verification code. Registration stopped.");return}
+  const users=getUsers();users.push(pendingReg);localStorage.setItem("darius_users",JSON.stringify(users));
+  localStorage.setItem("darius_session",JSON.stringify({name:pendingReg.name,email:pendingReg.email,role:"customer"}));
+  const nm=pendingReg.name;pendingReg=null;sentCode="";updateAuthUI();renderAdminPanel();
+  showAuthMsg("✅ Verified! Account created. Welcome, "+nm);setTimeout(closeAuth,1200);showToast("Verified! Welcome, "+nm+"!");
+  document.getElementById("registerForm").reset();showRegStep(1);
+  const a=document.getElementById("regIdPreview"),b=document.getElementById("regPassPreview");if(a)a.style.display="none";if(b)b.style.display="none";
+}
+const ADMINS=[{email:"admin1@gmail.com",pass:"1234",role:"admin1",name:"Admin 1"},{email:"admin2@gmail.com",pass:"1234",role:"admin2",name:"Admin 2"}];
+function handleLogin(e){e.preventDefault();const email=document.getElementById("loginEmail").value.trim().toLowerCase();const pass=document.getElementById("loginPass").value;
+const admin=ADMINS.find(a=>a.email===email&&a.pass===pass);
+if(admin){localStorage.setItem("darius_session",JSON.stringify({name:admin.name,email:admin.email,role:admin.role}));updateAuthUI();renderAdminPanel();showAuthMsg("Welcome, "+admin.name+"! Admin access granted.");setTimeout(closeAuth,900);showToast("Welcome, "+admin.name+"!");return}
+const user=getUsers().find(u=>u.email===email&&u.pass===btoa(pass));if(!user){showAuthMsg("Wrong email/phone or password. If you have no account, please Register.");return}localStorage.setItem("darius_session",JSON.stringify({name:user.name,email:user.email,role:"customer"}));updateAuthUI();showAuthMsg("Welcome back, "+user.name+"!");setTimeout(closeAuth,900);showToast("Welcome back, "+user.name+"!")}
+function logoutUser(){localStorage.removeItem("darius_session");updateAuthUI();showToast("Logged out. See you again!")}
+function updateAuthUI(){const area=document.getElementById("authArea");if(!area)return;const s=getSession();
+const navAdmin=document.getElementById("navAdmin");const adCard=document.getElementById("adminAdCard");const adHint=document.getElementById("adAdminHint");
+const isAdmin1=s&&s.role==="admin1";const isAdmin2=s&&s.role==="admin2";const isAdmin=isAdmin1||isAdmin2;
+if(navAdmin)navAdmin.style.display=isAdmin?"inline-flex":"none";
+if(adCard)adCard.style.display=isAdmin1?"block":"none";
+if(adHint)adHint.style.display=isAdmin1?"block":"none";
+if(isAdmin)renderAdminPanel();
+if(s){const label=s.role==="admin1"?"🔐 ADMIN 1":s.role==="admin2"?"🔐 ADMIN 2":"👤 "+s.name;area.innerHTML=`<span class="auth-user">${label}</span><button class="btn btn-outline" style="padding:8px 12px;font-size:.8rem;background:#fff" onclick="logoutUser()">LOGOUT</button>`;const gn=document.getElementById("guestName");if(gn&&!gn.value)gn.value=s.name;const ge=document.getElementById("guestEmail");if(ge&&!ge.value)ge.value=s.email}else{area.innerHTML=`<button class="btn btn-outline" style="padding:8px 12px;font-size:.8rem;background:#fff" onclick="openAuth('login')">LOGIN</button><button class="btn btn-primary" style="padding:8px 12px;font-size:.8rem" onclick="openAuth('register')">REGISTER</button>`}}
+function renderAdminPanel(){
+  const s=getSession(); if(!s||(s.role!=="admin1"&&s.role!=="admin2"))return;
+  const people=getUsers(); const bookings=JSON.parse(localStorage.getItem("darius_bookings")||"[]");
+  const sp=document.getElementById("statPeople"); if(sp)sp.textContent=people.length;
+  const sb=document.getElementById("statBookings"); if(sb)sb.textContent=bookings.length;
+  const spd=document.getElementById("statPending"); if(spd)spd.textContent=bookings.filter(b=>b.status==="PENDING").length;
+  const w=document.getElementById("adminWelcome"); if(w)w.textContent=(s.role==="admin1"?"Admin 1":"Admin 2")+" — "+(s.role==="admin1"?"You can see bookings, registered people, approve bookings AND add advertisements.":"You can see bookings, registered people and approve bookings.");
+  const badge=document.getElementById("adminRoleBadge"); if(badge)badge.innerHTML=s.role==="admin1"?'<span class="badge-admin1">ADMIN 1 • FULL ACCESS</span>':'<span class="badge-admin2">ADMIN 2 • BOOKINGS + PEOPLE</span>';
+  const pb=document.getElementById("adminPeopleBody");
+  if(pb){ pb.innerHTML=people.length?people.map((u,i)=>`<tr><td>${i+1}</td><td>${u.name}</td><td>${u.email}<br><small>${u.phone||""}</small></td><td>${u.idNo||"—"}</td><td>${u.verified?"✅ VERIFIED":"❌"}</td><td><button class="btn btn-outline" style="padding:5px 9px;font-size:.75rem" onclick="viewUserDocs(${i})">VIEW DOCS</button></td><td>${u.created?new Date(u.created).toLocaleDateString("en-GB"):"—"}</td></tr>`).join(""):`<tr><td colspan="7" style="text-align:center;color:var(--muted)">No registered people yet.</td></tr>`; }
+  const nb=document.getElementById("noPeopleMsg"); if(nb)nb.style.display=people.length?"none":"block";
+  const bb=document.getElementById("adminBookingsBody");
+  if(bb){ bb.innerHTML=bookings.length?bookings.map(b=>{const st=b.status||"PENDING";const cls=st==="APPROVED"?"badge-approved":st==="REJECTED"?"badge-rejected":"badge-pending";const act=st==="PENDING"?`<button class="btn btn-primary" style="padding:6px 10px;font-size:.75rem" onclick="setBookingStatus(${b.id},'APPROVED')">✅ APPROVE</button> <button class="btn btn-outline" style="padding:6px 10px;font-size:.75rem" onclick="setBookingStatus(${b.id},'REJECTED')">❌ REJECT</button>`:st==="APPROVED"?`<button class="btn btn-outline" style="padding:6px 10px;font-size:.75rem" onclick="setBookingStatus(${b.id},'REJECTED')">❌ REJECT</button>`:`<button class="btn btn-primary" style="padding:6px 10px;font-size:.75rem" onclick="setBookingStatus(${b.id},'APPROVED')">✅ APPROVE</button>`;return `<tr><td>${b.created?new Date(b.created).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"—"}</td><td><strong>${b.name}</strong><br><small>${b.contact}</small></td><td>${b.dest}</td><td>${b.date||"—"}</td><td>${b.guests||"—"}</td><td><span class="${cls}">${st}</span></td><td style="white-space:nowrap">${act}</td></tr>`}).join(""):`<tr><td colspan="7" style="text-align:center;color:var(--muted)">No bookings yet.</td></tr>`; }
+  const nbm=document.getElementById("noBookingsMsg"); if(nbm)nbm.style.display=bookings.length?"none":"block";
+}
+function viewUserDocs(i){const u=getUsers()[i];if(!u)return;document.getElementById("docViewerTitle").textContent="📄 "+u.name+" — ID No: "+(u.idNo||"—")+" • "+(u.phone||"");document.getElementById("docIdImg").src=u.idPhoto||"";document.getElementById("docPassImg").src=u.passportPhoto||"";document.getElementById("adminDocViewer").style.display="block";document.getElementById("adminDocViewer").scrollIntoView({behavior:"smooth"})}
+function setBookingStatus(id,status){const bookings=JSON.parse(localStorage.getItem("darius_bookings")||"[]");const b=bookings.find(x=>x.id===id);if(!b)return;if(!confirm((status==="APPROVED"?"Approve":"Reject")+" this booking for "+b.name+" — "+b.dest+"?"))return;b.status=status;localStorage.setItem("darius_bookings",JSON.stringify(bookings));renderAdminPanel();showToast("Booking "+status.toLowerCase()+" ✓")}
+renderHomeAndPopular();renderAdminAds();updateAuthUI();renderAdminPanel();renderAllSites();renderLiveStops();renderSwahili();convertKes();updateBookingEstimate();
+</script></body></html>
