@@ -33,6 +33,7 @@ h1,h2,h3{font-family:'Fraunces',serif}
 .btn{border:none;border-radius:12px;padding:10px 16px;font-family:inherit;font-weight:600;font-size:.88rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;white-space:nowrap;pointer-events:auto;position:relative;z-index:2}
 .btn:active{transform:scale(.97)}
 .btn-primary{background:var(--primary);color:#fff}.btn-secondary{background:var(--secondary);color:#fff}.btn-accent{background:var(--accent);color:#1F2421}.btn-outline{background:var(--surface);color:var(--text);border:1px solid var(--border)}
+.btn-success{background:#1E7A3C;color:#fff}.btn-danger{background:#C0392B;color:#fff}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);margin-bottom:18px;overflow:hidden}
 .grid-2{display:grid;grid-template-columns:1fr;gap:16px}.grid-3{display:grid;grid-template-columns:1fr;gap:16px}
 @media(min-width:640px){.grid-2,.grid-3{grid-template-columns:repeat(2,1fr)}}
@@ -106,12 +107,23 @@ h1,h2,h3,h4,.section-heading,.brand h1,.nav-link,.btn,.chip,.slide-badge,.ad-lab
 .badge-admin2{background:#1E4D3B;color:#fff;padding:3px 8px;border-radius:999px;font-size:.72rem;font-weight:700}
 .auth-user{font-size:.78rem;font-weight:700;color:#fff;background:rgba(255,255,255,.14);padding:6px 10px;border-radius:999px;white-space:nowrap;max-width:180px;overflow:hidden;text-overflow:ellipsis}
 .step-pill{display:inline-block;background:var(--secondary);color:#fff;font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:999px;margin-bottom:8px}
-.doc-preview{width:100%;max-height:120px;object-fit:cover;border-radius:10px;display:none;margin-top:6px;border:1px solid var(--border)}
+.doc-preview{width:100%;max-height:220px;object-fit:cover;border-radius:12px;display:none;margin-top:6px;border:2px solid var(--border)}
 .doc-type-box{display:flex;gap:8px}
 .doc-type-box label{flex:1;display:flex;gap:6px;align-items:center;justify-content:center;padding:10px;border:1px solid var(--border);border-radius:10px;cursor:pointer;font-size:.86rem;font-weight:700;background:var(--surface-alt)}
 .doc-type-box label:has(input:checked){background:var(--secondary);color:#fff;border-color:var(--secondary)}
 .verify-box{font-size:.82rem;padding:10px;border-radius:10px;margin-bottom:10px;display:none}
 .verify-box.ok{background:#D4EDDA;color:#155724}.verify-box.bad{background:#F8D7DA;color:#721C24}.verify-box.wait{background:#FFF3CD;color:#7A5A00}
+.photo-check{border:2px solid var(--border);border-radius:14px;padding:12px;margin-bottom:12px;background:#FFFBF5}
+.photo-check.accepted{border-color:#1E7A3C;background:#F0FAF3}
+.check-title{font-size:.85rem;font-weight:700;margin-bottom:6px}
+.check-q{font-size:.82rem;color:var(--muted);margin:8px 0}
+.check-actions{display:flex;gap:8px;flex-wrap:wrap}
+.check-actions .btn{flex:1;padding:10px 8px;font-size:.82rem}
+.check-status{font-size:.82rem;font-weight:700;margin-top:8px;display:none}
+.check-status.ok{color:#1E7A3C;display:block}.check-status.wait{color:#B7791F;display:block}
+.pass-wrap{position:relative}
+.pass-wrap input{padding-right:42px}
+.eye-btn{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:none;background:none;cursor:pointer;font-size:1.05rem;padding:4px 8px}
 </style></head><body>
 <div id="toast" class="toast">Action completed!</div>
 <header class="site-header"><div class="container"><div class="header-top"><div class="brand" id="brandHome"><div class="avatar">DD</div><div><h1>Darius Deedea Tour Guide</h1><span>Licensed Kenya Safari &amp; City Specialist • EN / SW</span></div></div><div class="header-meta"><div class="clock-box"><div style="font-size:.65rem;opacity:.8">NAIROBI (EAT)</div><strong id="nairobiClock">--:--</strong></div><button type="button" class="btn btn-accent" id="btnBookNow" style="padding:8px 12px;font-size:.8rem">BOOK NOW</button><span id="authArea" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><button type="button" class="btn btn-outline" id="btnLogin" style="padding:8px 12px;font-size:.8rem;background:#fff">LOGIN</button><button type="button" class="btn btn-primary" id="btnRegister" style="padding:8px 12px;font-size:.8rem">REGISTER</button></span></div></div>
@@ -154,7 +166,7 @@ h1,h2,h3,h4,.section-heading,.brand h1,.nav-link,.btn,.chip,.slide-badge,.ad-lab
 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h2 class="section-heading" style="margin:0">ACCOUNT</h2><button type="button" class="btn btn-outline" style="padding:6px 10px" id="closeAuthBtn">✕ CLOSE</button></div>
 <p class="section-sub">Login to book faster, or create a free verified account.</p><p style="font-size:.78rem;background:var(--secondary-light);padding:10px;border-radius:10px;margin-bottom:10px"><strong>ADMINS:</strong> Admin 1 — admin1@gmail.com / 1234 &nbsp;|&nbsp; Admin 2 — admin2@gmail.com / 1234</p>
 <div class="auth-tabs"><button type="button" class="auth-tab active" id="tabLogin">LOGIN</button><button type="button" class="auth-tab" id="tabRegister">REGISTER</button></div>
-<form id="loginForm"><div class="field"><label>EMAIL OR PHONE *</label><input type="text" id="loginEmail" required placeholder="you@email.com or +254..."/></div><div class="field"><label>PASSWORD *</label><input type="password" id="loginPass" required placeholder="Your password"/></div><button type="submit" class="btn btn-secondary" style="width:100%;padding:12px">LOGIN</button></form>
+<form id="loginForm"><div class="field"><label>EMAIL OR PHONE *</label><input type="text" id="loginEmail" required placeholder="you@email.com or +254..."/></div><div class="field"><label>PASSWORD *</label><div class="pass-wrap"><input type="password" id="loginPass" required placeholder="Your password"/><button type="button" class="eye-btn" data-eye="loginPass">👁</button></div></div><button type="submit" class="btn btn-secondary" style="width:100%;padding:12px">LOGIN</button></form>
 <form id="registerForm" style="display:none">
   <div id="regStep1">
     <span class="step-pill">STEP 1 OF 3 — YOUR DETAILS</span>
@@ -167,22 +179,41 @@ h1,h2,h3,h4,.section-heading,.brand h1,.nav-link,.btn,.chip,.slide-badge,.ad-lab
     <button type="button" class="btn btn-primary" style="width:100%;padding:12px" id="goStep2Btn">NEXT: UPLOAD PHOTO →</button>
   </div>
   <div id="regStep2" style="display:none">
-    <span class="step-pill">STEP 2 OF 3 — UPLOAD + AUTO VERIFY</span>
+    <span class="step-pill">STEP 2 OF 3 — CHECK PHOTO + VERIFY</span>
     <p id="step2Hint" style="font-size:.82rem;background:#FFF3CD;padding:10px;border-radius:10px;margin-bottom:10px">You chose ID in Step 1 — upload photo of ID.</p>
-    <div class="field" id="fieldIdPhoto"><label>📄 PHOTO OF ID *</label><input type="file" id="regIdPhoto" accept="image/*"/><img id="regIdPreview" class="doc-preview" alt="ID preview"/></div>
-    <div class="field" id="fieldPassPhoto" style="display:none"><label>🛂 PHOTO OF PASSPORT *</label><input type="file" id="regPassportPhoto" accept="image/*"/><img id="regPassPreview" class="doc-preview" alt="Passport preview"/></div>
-    <div class="field"><label>👤 PERSONAL PHOTO / SELFIE *</label><input type="file" id="regSelfiePhoto" accept="image/*"/><img id="regSelfiePreview" class="doc-preview" alt="Selfie preview"/><small style="font-size:.78rem;color:var(--muted)">Clear photo of your face, looking at camera.</small></div>
-    <div class="field"><label>PASSWORD *</label><input type="password" id="regPass" placeholder="Min 6 characters"/></div>
-    <div class="field"><label>CONFIRM PASSWORD *</label><input type="password" id="regPass2" placeholder="Repeat password"/></div>
+    <div class="photo-check" id="checkDocBox">
+      <div class="check-title" id="docCheckTitle">📄 PHOTO OF ID *</div>
+      <div id="fieldIdPhoto"><input type="file" id="regIdPhoto" accept="image/*" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:10px;background:#fff"/></div>
+      <div id="fieldPassPhoto" style="display:none"><input type="file" id="regPassportPhoto" accept="image/*" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:10px;background:#fff"/></div>
+      <img id="regIdPreview" class="doc-preview" alt="Document preview"/>
+      <img id="regPassPreview" class="doc-preview" alt="Passport preview"/>
+      <div id="docCheckActions" style="display:none">
+        <p class="check-q">👀 <strong>Check this photo:</strong> Is it clear? Can you read all text / numbers? No blur, no glare, no finger covering it?</p>
+        <div class="check-actions"><button type="button" class="btn btn-success" id="useDocBtn">✅ USE THIS PHOTO</button><button type="button" class="btn btn-danger" id="delDocBtn">🗑 DELETE — RETAKE</button></div>
+      </div>
+      <div id="docCheckStatus" class="check-status"></div>
+    </div>
+    <div class="photo-check" id="checkSelfieBox">
+      <div class="check-title">👤 PERSONAL PHOTO / SELFIE *</div>
+      <input type="file" id="regSelfiePhoto" accept="image/*" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:10px;background:#fff"/>
+      <img id="regSelfiePreview" class="doc-preview" alt="Selfie preview"/>
+      <div id="selfieCheckActions" style="display:none">
+        <p class="check-q">👀 <strong>Check this photo:</strong> Is your face clear? Looking at camera? Not blurry / dark?</p>
+        <div class="check-actions"><button type="button" class="btn btn-success" id="useSelfieBtn">✅ USE THIS PHOTO</button><button type="button" class="btn btn-danger" id="delSelfieBtn">🗑 DELETE — RETAKE</button></div>
+      </div>
+      <div id="selfieCheckStatus" class="check-status"></div>
+    </div>
     <div id="verifyBox" class="verify-box"></div>
-    <p style="font-size:.75rem;color:var(--muted);margin-bottom:8px">⚠️ Tip: Take photo in bright light, flat, all text clear.</p>
     <div style="display:flex;gap:8px"><button type="button" class="btn btn-outline" style="flex:1" id="backStep1Btn">← BACK</button><button type="button" class="btn btn-primary" style="flex:1" id="verifyBtn">VERIFY PHOTO & SEND CODE →</button></div>
   </div>
   <div id="regStep3" style="display:none">
-    <span class="step-pill">STEP 3 OF 3 — VERIFICATION CODE</span>
-    <p style="font-size:.85rem;background:var(--secondary-light);padding:10px;border-radius:10px">Code sent to <strong id="codeSentTo"></strong>. Enter it below. Expires in 5 minutes.</p>
+    <span class="step-pill">STEP 3 OF 3 — PASSWORD + VERIFICATION CODE</span>
+    <p style="font-size:.85rem;background:var(--secondary-light);padding:10px;border-radius:10px">✅ Photo verified. Now create your password and enter the code sent to <strong id="codeSentTo"></strong>. Expires in 5 minutes.</p>
+    <div class="field"><label>CREATE PASSWORD *</label><div class="pass-wrap"><input type="password" id="regPass" placeholder="Min 6 characters"/><button type="button" class="eye-btn" data-eye="regPass">👁</button></div><small style="font-size:.75rem;color:var(--muted)">Min 6 characters. Use a password you will remember.</small></div>
+    <div class="field"><label>CONFIRM PASSWORD *</label><div class="pass-wrap"><input type="password" id="regPass2" placeholder="Repeat password"/><button type="button" class="eye-btn" data-eye="regPass2">👁</button></div></div>
     <div class="field"><label>VERIFICATION CODE *</label><input type="text" id="regCode" inputmode="numeric" maxlength="6" placeholder="6-digit code"/></div>
     <p id="demoCodeHint" style="font-size:.78rem;color:var(--muted)"></p>
+    <div id="step3Msg" style="display:none;margin-bottom:10px;padding:10px;border-radius:10px;font-size:.85rem;background:#F8D7DA;color:#721C24"></div>
     <div style="display:flex;gap:8px"><button type="button" class="btn btn-outline" style="flex:1" id="backStep2Btn">← BACK</button><button type="submit" class="btn btn-primary" style="flex:1">VERIFY & CREATE ACCOUNT</button></div>
     <button type="button" class="btn btn-outline" style="width:100%;margin-top:8px" id="resendCodeBtn">RESEND CODE</button>
   </div>
@@ -191,46 +222,25 @@ h1,h2,h3,h4,.section-heading,.brand h1,.nav-link,.btn,.chip,.slide-badge,.ad-lab
 </div></div>
 <div class="bottom-bar"><div class="bottom-inner"><button type="button" class="btn btn-primary" data-goto="booking">📅 Book Tour</button><button type="button" class="btn btn-secondary" data-goto="live">🧭 Live Guide</button><button type="button" class="btn btn-outline" data-goto="contact">📞 Contact Darius</button></div></div>
 <script>
-// ===== BUTTON FIX: navigation works even if later code fails =====
-function navigateTo(pageId){
-  try{
-    document.querySelectorAll(".page-view").forEach(function(p){p.classList.remove("active")});
-    document.querySelectorAll(".nav-link").forEach(function(n){n.classList.remove("active")});
-    var nav=document.querySelector('.nav-link[data-page="'+pageId+'"]'); if(nav) nav.classList.add("active");
-    var t=document.getElementById('page-'+pageId); if(t) t.classList.add("active");
-    window.scrollTo({top:0,behavior:"smooth"});
-    if(pageId==='admin'){ try{renderAdminPanel();}catch(e){} }
-  }catch(e){ console.log(e); }
-}
-function openAuth(mode){
-  try{ switchAuthTab(mode||"login"); var o=document.getElementById("authOverlay"); if(o){o.classList.add("open"); o.style.display="flex";} }catch(e){console.log(e)}
-}
-function closeAuth(){ var o=document.getElementById("authOverlay"); if(o){o.classList.remove("open"); o.style.display="none";} }
-function showToast(m){ var t=document.getElementById("toast"); t.textContent=m; t.classList.add("show"); setTimeout(function(){t.classList.remove("show")},2600); }
-
-// Global click handler - this is the backup that makes EVERY button work
-document.addEventListener("click", function(e){
-  var g = e.target.closest("[data-goto]");
-  if(g){ navigateTo(g.getAttribute("data-goto")); return; }
-  var n = e.target.closest(".nav-link[data-page]");
-  if(n){ navigateTo(n.getAttribute("data-page")); return; }
-});
-document.getElementById("btnBookNow").addEventListener("click", function(){ navigateTo("booking"); });
-document.getElementById("btnLogin").addEventListener("click", function(){ openAuth("login"); });
-document.getElementById("btnRegister").addEventListener("click", function(){ openAuth("register"); });
-document.getElementById("brandHome").addEventListener("click", function(){ navigateTo("home"); });
-document.getElementById("closeAuthBtn").addEventListener("click", closeAuth);
-document.getElementById("authOverlay").addEventListener("click", function(e){ if(e.target===this) closeAuth(); });
-
+function navigateTo(pageId){try{document.querySelectorAll(".page-view").forEach(function(p){p.classList.remove("active")});document.querySelectorAll(".nav-link").forEach(function(n){n.classList.remove("active")});var nav=document.querySelector('.nav-link[data-page="'+pageId+'"]');if(nav)nav.classList.add("active");var t=document.getElementById('page-'+pageId);if(t)t.classList.add("active");window.scrollTo({top:0,behavior:"smooth"});if(pageId==='admin'){try{renderAdminPanel();}catch(e){}}}catch(e){console.log(e)}}
+function openAuth(mode){try{switchAuthTab(mode||"login");var o=document.getElementById("authOverlay");if(o){o.classList.add("open");o.style.display="flex";}}catch(e){console.log(e)}}
+function closeAuth(){var o=document.getElementById("authOverlay");if(o){o.classList.remove("open");o.style.display="none";}}
+function showToast(m){var t=document.getElementById("toast");t.textContent=m;t.classList.add("show");setTimeout(function(){t.classList.remove("show")},2600)}
+document.addEventListener("click",function(e){var g=e.target.closest("[data-goto]");if(g){navigateTo(g.getAttribute("data-goto"));return}var n=e.target.closest(".nav-link[data-page]");if(n){navigateTo(n.getAttribute("data-page"));return}var eye=e.target.closest("[data-eye]");if(eye){var inp=document.getElementById(eye.getAttribute("data-eye"));if(inp){inp.type=inp.type==="password"?"text":"password";eye.textContent=inp.type==="password"?"👁":"🙈"}return}});
+document.getElementById("btnBookNow").addEventListener("click",function(){navigateTo("booking")});
+document.getElementById("btnLogin").addEventListener("click",function(){openAuth("login")});
+document.getElementById("btnRegister").addEventListener("click",function(){openAuth("register")});
+document.getElementById("brandHome").addEventListener("click",function(){navigateTo("home")});
+document.getElementById("closeAuthBtn").addEventListener("click",closeAuth);
+document.getElementById("authOverlay").addEventListener("click",function(e){if(e.target===this)closeAuth()});
 const slideCaptions=["Maasai Mara & Amboseli Savanna","Diani Beach & Indian Ocean Coast","Great Rift Valley & Highland Views","Wildlife & Big Cat Encounters"];let currentSlide=0;const totalSlides=4;let autoSlideTimer=setInterval(nextSlide,7000);let isAutoSliding=true;
 function goToSlide(i){currentSlide=(i+totalSlides)%totalSlides;document.getElementById("slideTrack").style.transform="translateX(-"+(currentSlide*100)+"%)";document.getElementById("slideCaption").textContent=slideCaptions[currentSlide];document.querySelectorAll("#sliderDots .slider-dot").forEach(function(d,idx){d.classList.toggle("active",idx===currentSlide)})}
 function nextSlide(){goToSlide(currentSlide+1)}function prevSlide(){goToSlide(currentSlide-1)}
 function toggleAutoSlide(){isAutoSliding=!isAutoSliding;var b=document.getElementById("autoPlayBtn");if(isAutoSliding){autoSlideTimer=setInterval(nextSlide,7000);b.textContent="⏸ Pause Slide"}else{clearInterval(autoSlideTimer);b.textContent="▶ Auto Slide"}}
-document.getElementById("prevBtn").addEventListener("click", prevSlide);
-document.getElementById("nextBtn").addEventListener("click", nextSlide);
-document.getElementById("autoPlayBtn").addEventListener("click", toggleAutoSlide);
-document.querySelectorAll("#sliderDots .slider-dot").forEach(function(d){ d.addEventListener("click", function(){ goToSlide(parseInt(d.getAttribute("data-slide"))); }); });
-
+document.getElementById("prevBtn").addEventListener("click",prevSlide);
+document.getElementById("nextBtn").addEventListener("click",nextSlide);
+document.getElementById("autoPlayBtn").addEventListener("click",toggleAutoSlide);
+document.querySelectorAll("#sliderDots .slider-dot").forEach(function(d){d.addEventListener("click",function(){goToSlide(parseInt(d.getAttribute("data-slide")))})});
 const touristSites=[
 {name:"Maasai Mara National Reserve",cat:"wildlife",popularRank:"#1 MOST VISITED",duration:"3–4 Days",color:"linear-gradient(135deg,#933E20,#D99B26)",desc:"World-famous Big Five savanna, Great Wildebeest Migration."},
 {name:"Amboseli National Park",cat:"wildlife",popularRank:"#3 ICONIC VIEWS",duration:"2–3 Days",color:"linear-gradient(135deg,#2D5A4C,#B8522E)",desc:"Large elephant herds beneath Mount Kilimanjaro."},
@@ -248,132 +258,145 @@ const touristSites=[
 const liveStops=[{time:"06:30 AM",title:"Nairobi National Park Gate",note:"Sunrise game drive."},{time:"10:45 AM",title:"Sheldrick Elephant Orphanage",note:"11:00 AM keeper presentation."},{time:"01:00 PM",title:"Karen Blixen Coffee Garden",note:"Garden lunch & Kenyan coffee."},{time:"03:00 PM",title:"AFEW Giraffe Centre",note:"Feeding with Rothschild's giraffes."}];
 const swahiliList=[{sw:"Jambo / Habari",en:"Hello / How are you?"},{sw:"Asante sana",en:"Thank you very much"},{sw:"Karibu",en:"Welcome"},{sw:"Simba / Tembo / Twiga",en:"Lion / Elephant / Giraffe"},{sw:"Pole pole",en:"Slowly, take it easy"}];
 let visitedStops=new Set(JSON.parse(localStorage.getItem("darius_live_stops")||"[]"));let lastBookingSummary="";
-function doSiteSearch(){var q=(document.getElementById('siteSearchInput').value||'').toLowerCase().trim();navigateTo('sites');renderAllSites('all'); if(!q)return; setTimeout(function(){document.querySelectorAll('#allSitesGrid .site-card').forEach(function(card){card.style.display=card.textContent.toLowerCase().indexOf(q)>-1?'':'none';});},150);}
-document.getElementById("siteSearchBtn").addEventListener("click", doSiteSearch);
-document.getElementById("siteSearchInput").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();doSiteSearch();}});
+function doSiteSearch(){var q=(document.getElementById('siteSearchInput').value||'').toLowerCase().trim();navigateTo('sites');renderAllSites('all');if(!q)return;setTimeout(function(){document.querySelectorAll('#allSitesGrid .site-card').forEach(function(card){card.style.display=card.textContent.toLowerCase().indexOf(q)>-1?'':'none'})},150)}
+document.getElementById("siteSearchBtn").addEventListener("click",doSiteSearch);
+document.getElementById("siteSearchInput").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();doSiteSearch()}});
 function updateClock(){try{var f=new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Nairobi",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});document.getElementById("nairobiClock").textContent=f.format(new Date())}catch(e){}}setInterval(updateClock,1000);updateClock();
-function esc(s){return String(s).replace(/'/g,"");}
+function esc(s){return String(s).replace(/'/g,"")}
 function createSiteCardHTML(s){return '<article class="site-card"><div class="site-banner" style="background:'+s.color+'"><span class="tag">'+s.duration+'</span><h3 style="font-size:1.08rem;line-height:1.25">'+s.name+'</h3></div><div class="site-body"><p style="font-size:.86rem;color:var(--muted)">'+s.desc+'</p><button type="button" class="btn btn-primary" style="padding:7px 12px;font-size:.8rem" onclick="bookSpecificSite(\''+esc(s.name)+'\')">Book Site</button></div></article>'}
-function renderAllSites(f){if(!f) f="all"; var list=f==="all"?touristSites:touristSites.filter(function(s){return s.cat===f}); document.getElementById("allSitesGrid").innerHTML=list.map(createSiteCardHTML).join("")}
+function renderAllSites(f){if(!f)f="all";var list=f==="all"?touristSites:touristSites.filter(function(s){return s.cat===f});document.getElementById("allSitesGrid").innerHTML=list.map(createSiteCardHTML).join("")}
 document.getElementById("siteCategoryFilters").addEventListener("click",function(e){var c=e.target.closest(".chip");if(!c)return;document.querySelectorAll("#siteCategoryFilters .chip").forEach(function(x){x.classList.remove("active")});c.classList.add("active");renderAllSites(c.getAttribute("data-cat"))});
 function renderHomeAndPopular(){document.getElementById("homeFeaturedGrid").innerHTML=touristSites.slice(0,3).map(createSiteCardHTML).join("");var pop=touristSites.filter(function(s){return s.popularRank});document.getElementById("popularAreasGrid").innerHTML=pop.map(function(s){return '<div class="popular-card"><span class="rank-badge">'+s.popularRank+'</span><h3 style="color:var(--secondary);padding-right:110px;margin-bottom:6px">'+s.name+'</h3><p style="font-size:.88rem;color:var(--muted);margin-bottom:12px">'+s.desc+'</p><button type="button" class="btn btn-secondary" style="padding:7px 13px;font-size:.82rem" onclick="bookSpecificSite(\''+esc(s.name)+'\')">Reserve Tour</button></div>'}).join("")}
 function bookSpecificSite(n){navigateTo("booking");var sel=document.getElementById("tourDestination");for(var i=0;i<sel.options.length;i++){if(sel.options[i].value.toLowerCase().indexOf(n.toLowerCase().slice(0,12))>-1){sel.value=sel.options[i].value;break}}showToast("Selected: "+n)}
 function renderLiveStops(){var total=liveStops.length,done=visitedStops.size,pct=Math.round(done/total*100);document.getElementById("liveProgressText").textContent=done+" of "+total+" stops visited";document.getElementById("liveProgressPct").textContent=pct+"%";document.getElementById("liveProgressFill").style.width=pct+"%";document.getElementById("liveStopsContainer").innerHTML=liveStops.map(function(s,idx){var d=visitedStops.has(idx);return '<div class="stop-item '+(d?"done":"")+'"><div><span style="font-size:.75rem;font-weight:700;color:var(--primary)">'+s.time+'</span><h4>'+(idx+1)+'. '+s.title+'</h4><p style="font-size:.84rem;color:var(--muted)">'+s.note+'</p></div><button type="button" class="btn '+(d?"btn-secondary":"btn-outline")+'" style="padding:7px 11px;font-size:.8rem" onclick="toggleLiveStop('+idx+')">'+(d?"✓ Visited":"Mark Done")+'</button></div>'}).join("")}
 function toggleLiveStop(i){if(visitedStops.has(i))visitedStops.delete(i);else visitedStops.add(i);localStorage.setItem("darius_live_stops",JSON.stringify(Array.from(visitedStops)));renderLiveStops()}
-document.getElementById("resetLiveBtn").addEventListener("click", function(){visitedStops.clear();localStorage.setItem("darius_live_stops","[]");renderLiveStops();showToast("Live tour stops reset")});
+document.getElementById("resetLiveBtn").addEventListener("click",function(){visitedStops.clear();localStorage.setItem("darius_live_stops","[]");renderLiveStops();showToast("Live tour stops reset")});
 function renderSwahili(){document.getElementById("swahiliQuickList").innerHTML=swahiliList.map(function(x){return '<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 10px;background:var(--surface-alt);border-radius:10px;font-size:.86rem;flex-wrap:wrap"><strong style="color:var(--secondary)">'+x.sw+'</strong><span style="color:var(--muted)">'+x.en+'</span></div>'}).join("")}
 function convertKes(){var kes=parseFloat(document.getElementById("kesAmount").value)||0;document.getElementById("usdOut").textContent="$"+(kes/129).toFixed(2);document.getElementById("eurOut").textContent="€"+(kes/138).toFixed(2);document.getElementById("gbpOut").textContent="£"+(kes/164).toFixed(2)}
-document.getElementById("kesAmount").addEventListener("input", convertKes);
-document.getElementById("bookingForm").addEventListener("submit", function(e){e.preventDefault();var name=document.getElementById("guestName").value.trim();var contact=document.getElementById("guestEmail").value.trim();var dest=document.getElementById("tourDestination").value;var date=document.getElementById("tourDate").value;var guests=document.getElementById("guestCount").value;var vehicle=document.getElementById("vehicleType").value;var notes=document.getElementById("specialNotes").value.trim();var allBookings=JSON.parse(localStorage.getItem("darius_bookings")||"[]");allBookings.unshift({id:Date.now(),name:name,contact:contact,dest:dest,date:date,guests:guests,vehicle:vehicle,notes:notes,status:"PENDING",created:new Date().toISOString()});localStorage.setItem("darius_bookings",JSON.stringify(allBookings));renderAdminPanel();lastBookingSummary="Hello Darius! I'd like to book:\n• Tour: "+dest+"\n• Date: "+date+"\n• Guests: "+guests+"\n• Vehicle: "+vehicle+"\n• Name: "+name+" ("+contact+")\n• Notes: "+(notes||"None");document.getElementById("bookingSummaryText").textContent="Thank you, "+name+"! Your request for "+dest+" on "+date+" ("+guests+" guests) is saved.";document.getElementById("bookingConfirmation").style.display="block";showToast("Booking request prepared!")});
-document.getElementById("sendWABooking").addEventListener("click", function(){if(!lastBookingSummary){showToast("Please fill booking first");return}window.open("https://wa.me/254712345678?text="+encodeURIComponent(lastBookingSummary),"_blank","noopener")});
-document.getElementById("sendEmailBooking").addEventListener("click", function(){if(!lastBookingSummary){showToast("Please fill booking first");return}window.location.href="mailto:darius.deedea@kenyatours.co.ke?subject="+encodeURIComponent("New Tour Booking")+"&body="+encodeURIComponent(lastBookingSummary)});
+document.getElementById("kesAmount").addEventListener("input",convertKes);
+document.getElementById("bookingForm").addEventListener("submit",function(e){e.preventDefault();var name=document.getElementById("guestName").value.trim();var contact=document.getElementById("guestEmail").value.trim();var dest=document.getElementById("tourDestination").value;var date=document.getElementById("tourDate").value;var guests=document.getElementById("guestCount").value;var vehicle=document.getElementById("vehicleType").value;var notes=document.getElementById("specialNotes").value.trim();var allBookings=JSON.parse(localStorage.getItem("darius_bookings")||"[]");allBookings.unshift({id:Date.now(),name:name,contact:contact,dest:dest,date:date,guests:guests,vehicle:vehicle,notes:notes,status:"PENDING",created:new Date().toISOString()});localStorage.setItem("darius_bookings",JSON.stringify(allBookings));renderAdminPanel();lastBookingSummary="Hello Darius! I'd like to book:\n• Tour: "+dest+"\n• Date: "+date+"\n• Guests: "+guests+"\n• Vehicle: "+vehicle+"\n• Name: "+name+" ("+contact+")\n• Notes: "+(notes||"None");document.getElementById("bookingSummaryText").textContent="Thank you, "+name+"! Your request for "+dest+" on "+date+" ("+guests+" guests) is saved.";document.getElementById("bookingConfirmation").style.display="block";showToast("Booking request prepared!")});
+document.getElementById("sendWABooking").addEventListener("click",function(){if(!lastBookingSummary){showToast("Please fill booking first");return}window.open("https://wa.me/254712345678?text="+encodeURIComponent(lastBookingSummary),"_blank","noopener")});
+document.getElementById("sendEmailBooking").addEventListener("click",function(){if(!lastBookingSummary){showToast("Please fill booking first");return}window.location.href="mailto:darius.deedea@kenyatours.co.ke?subject="+encodeURIComponent("New Tour Booking")+"&body="+encodeURIComponent(lastBookingSummary)});
 function sendContactMessage(method){var name=document.getElementById("contactName").value.trim();var reply=document.getElementById("contactReply").value.trim();var msg=document.getElementById("contactMsg").value.trim();if(!name||!reply||!msg){showToast("Please fill all fields");return}var text="Hello Darius!\n\n"+msg+"\n\n— "+name+" ("+reply+")";if(method==="whatsapp"){window.open("https://wa.me/254712345678?text="+encodeURIComponent(text),"_blank","noopener")}else{window.location.href="mailto:darius.deedea@kenyatours.co.ke?subject="+encodeURIComponent("Message from "+name)+"&body="+encodeURIComponent(text)}}
-document.getElementById("sendContactWA").addEventListener("click", function(){sendContactMessage("whatsapp")});
-document.getElementById("sendContactEmail").addEventListener("click", function(){sendContactMessage("email")});
-document.getElementById("contactForm").addEventListener("submit", function(e){e.preventDefault();sendContactMessage("whatsapp")});
-document.getElementById("copyContactBtn").addEventListener("click", function(){if(navigator.clipboard) navigator.clipboard.writeText("Darius Deedea | +254 712 345 678 | darius.deedea@kenyatours.co.ke");showToast("Contact copied!")});
-let adminAds = JSON.parse(localStorage.getItem("darius_admin_ads")||"[]");
+document.getElementById("sendContactWA").addEventListener("click",function(){sendContactMessage("whatsapp")});
+document.getElementById("sendContactEmail").addEventListener("click",function(){sendContactMessage("email")});
+document.getElementById("contactForm").addEventListener("submit",function(e){e.preventDefault();sendContactMessage("whatsapp")});
+document.getElementById("copyContactBtn").addEventListener("click",function(){if(navigator.clipboard)navigator.clipboard.writeText("Darius Deedea | +254 712 345 678 | darius.deedea@kenyatours.co.ke");showToast("Contact copied!")});
+let adminAds=JSON.parse(localStorage.getItem("darius_admin_ads")||"[]");
 function renderAdminAds(){var grid=document.getElementById("dynamicAdsGrid");var msg=document.getElementById("noAdsMsg");if(!grid)return;if(!adminAds.length){grid.innerHTML="";if(msg)msg.style.display="block";return}if(msg)msg.style.display="none";grid.innerHTML=adminAds.map(function(a,i){var when=a.time?new Date(a.time).toLocaleString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}):a.time;return '<div class="ad-card"><div><img class="ad-photo" src="'+a.photo+'"><div class="ad-label">📢 ADVERTISEMENT • '+when+'</div><h4>'+a.title.toUpperCase()+'</h4><p style="font-size:.86rem;color:var(--muted)">'+a.info+'</p><div style="font-size:.86rem"><strong>📍 PLACE:</strong> '+a.place+'<br><strong>💰 PRICE:</strong> '+a.price+'</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-primary" style="flex:1" onclick="bookAdEvent('+i+')">BOOK THIS EVENT</button><button type="button" class="btn btn-outline" style="flex:1" onclick="deleteAd('+i+')">🗑 DELETE</button></div></div>'}).join("")}
-document.getElementById("addAdForm").addEventListener("submit", function(e){e.preventDefault();var title=document.getElementById("adTitle").value.trim();var time=document.getElementById("adTime").value;var price=document.getElementById("adPrice").value.trim();var place=document.getElementById("adPlace").value.trim();var info=document.getElementById("adInfo").value.trim();var file=document.getElementById("adPhoto").files[0];if(!title||!time||!price||!place||!info||!file){showToast("Fill all fields + photo");return}var reader=new FileReader();reader.onload=function(ev){adminAds.unshift({title:title,time:time,price:price,place:place,info:info,photo:ev.target.result});localStorage.setItem("darius_admin_ads",JSON.stringify(adminAds));document.getElementById("addAdForm").reset();renderAdminAds();showToast("Advertisement added!")};reader.readAsDataURL(file)});
+document.getElementById("addAdForm").addEventListener("submit",function(e){e.preventDefault();var title=document.getElementById("adTitle").value.trim();var time=document.getElementById("adTime").value;var price=document.getElementById("adPrice").value.trim();var place=document.getElementById("adPlace").value.trim();var info=document.getElementById("adInfo").value.trim();var file=document.getElementById("adPhoto").files[0];if(!title||!time||!price||!place||!info||!file){showToast("Fill all fields + photo");return}var reader=new FileReader();reader.onload=function(ev){adminAds.unshift({title:title,time:time,price:price,place:place,info:info,photo:ev.target.result});localStorage.setItem("darius_admin_ads",JSON.stringify(adminAds));document.getElementById("addAdForm").reset();renderAdminAds();showToast("Advertisement added!")};reader.readAsDataURL(file)});
 function deleteAd(i){if(!confirm("Delete this advertisement?"))return;adminAds.splice(i,1);localStorage.setItem("darius_admin_ads",JSON.stringify(adminAds));renderAdminAds()}
 function bookAdEvent(i){var a=adminAds[i];if(!a)return;navigateTo("booking");document.getElementById("specialNotes").value="Interested in: "+a.title+" | "+a.place+" | "+a.time+" | "+a.price;showToast("Event added to booking")}
-document.addEventListener("change",function(e){if(e.target&&e.target.id==="adPhoto"){var f=e.target.files[0];var pv=document.getElementById("adPhotoPreview");if(f&&pv){var r=new FileReader();r.onload=function(ev){pv.src=ev.target.result;pv.style.display="block"};r.readAsDataURL(f)}} if(e.target&&e.target.id==="regIdPhoto"){var f=e.target.files[0];var pv=document.getElementById("regIdPreview");if(f&&pv){var r=new FileReader();r.onload=function(ev){pv.src=ev.target.result;pv.style.display="block"};r.readAsDataURL(f)}} if(e.target&&e.target.id==="regPassportPhoto"){var f=e.target.files[0];var pv=document.getElementById("regPassPreview");if(f&&pv){var r=new FileReader();r.onload=function(ev){pv.src=ev.target.result;pv.style.display="block"};r.readAsDataURL(f)}} if(e.target&&e.target.id==="regSelfiePhoto"){var f=e.target.files[0];var pv=document.getElementById("regSelfiePreview");if(f&&pv){var r=new FileReader();r.onload=function(ev){pv.src=ev.target.result;pv.style.display="block"};r.readAsDataURL(f)}} if(e.target&&e.target.name==="docType"){updateDocNoLabel();}});
 function getUsers(){try{return JSON.parse(localStorage.getItem("darius_users")||"[]")}catch(e){return[]}}
 function getSession(){try{return JSON.parse(localStorage.getItem("darius_session")||"null")}catch(e){return null}}
 function switchAuthTab(mode){document.getElementById("loginForm").style.display=mode==="login"?"block":"none";document.getElementById("registerForm").style.display=mode==="register"?"block":"none";document.getElementById("tabLogin").classList.toggle("active",mode==="login");document.getElementById("tabRegister").classList.toggle("active",mode==="register");var m=document.getElementById("authMsg");if(m)m.style.display="none";if(mode==="register")showRegStep(1)}
-document.getElementById("tabLogin").addEventListener("click", function(){switchAuthTab("login")});
-document.getElementById("tabRegister").addEventListener("click", function(){switchAuthTab("register")});
+document.getElementById("tabLogin").addEventListener("click",function(){switchAuthTab("login")});
+document.getElementById("tabRegister").addEventListener("click",function(){switchAuthTab("register")});
 function showAuthMsg(t){var m=document.getElementById("authMsg");m.textContent=t;m.style.display="block"}
 function showVerifyBox(msg,type){var b=document.getElementById("verifyBox");b.textContent=msg;b.className="verify-box "+type;b.style.display="block"}
 function hideVerifyBox(){var b=document.getElementById("verifyBox");b.style.display="none"}
+function showStep3Msg(t){var m=document.getElementById("step3Msg");m.textContent=t;m.style.display="block"}
+function hideStep3Msg(){var m=document.getElementById("step3Msg");m.style.display="none"}
 let pendingReg=null;let sentCode="";let codeExpiresAt=0;
+let photoAccepted={doc:false,selfie:false};
 function getDocType(){var el=document.querySelector('input[name="docType"]:checked');return el?el.value:"ID"}
-function updateDocNoLabel(){var t=getDocType();document.getElementById("docNoLabel").textContent=(t==="PASSPORT"?"PASSPORT NO *":"ID NO *");document.getElementById("regIdNo").placeholder=(t==="PASSPORT"?"e.g. A1234567":"e.g. 12345678")}
-function showRegStep(n){document.getElementById("regStep1").style.display=n===1?"block":"none";document.getElementById("regStep2").style.display=n===2?"block":"none";document.getElementById("regStep3").style.display=n===3?"block":"none";if(n===2){var t=getDocType();document.getElementById("step2Hint").textContent=(t==="PASSPORT"?"You chose PASSPORT in Step 1 — upload photo of PASSPORT only.":"You chose ID in Step 1 — upload photo of ID only.");document.getElementById("fieldIdPhoto").style.display=(t==="ID"?"block":"none");document.getElementById("fieldPassPhoto").style.display=(t==="PASSPORT"?"block":"none");}}
-document.getElementById("goStep2Btn").addEventListener("click", function(){var name=document.getElementById("regName").value.trim();var email=document.getElementById("regEmail").value.trim();var phone=document.getElementById("regPhone").value.trim();var idNo=document.getElementById("regIdNo").value.trim();var dob=document.getElementById("regDob").value;if(!name||!email||!phone||!idNo||!dob){showAuthMsg("Please fill all Step 1 fields.");return}var t=getDocType();if(t==="ID"&&!/^[0-9]{7,10}$/.test(idNo.replace(/\s/g,""))){showAuthMsg("ID No looks invalid.");return}if(t==="PASSPORT"&&idNo.length<6){showAuthMsg("Passport No looks too short.");return}if(email.indexOf("@")<0){showAuthMsg("Enter valid email.");return}hideVerifyBox();showRegStep(2)});
-document.getElementById("backStep1Btn").addEventListener("click", function(){showRegStep(1)});
-document.getElementById("backStep2Btn").addEventListener("click", function(){showRegStep(2)});
-function readFile(file){return new Promise(function(res){var r=new FileReader();r.onload=function(){res(r.result)};r.readAsDataURL(file);});}
+function updateDocNoLabel(){var t=getDocType();document.getElementById("docNoLabel").textContent=(t==="PASSPORT"?"PASSPORT NO *":"ID NO *");document.getElementById("regIdNo").placeholder=(t==="PASSPORT"?"e.g. A1234567":"e.g. 12345678");document.getElementById("docCheckTitle").textContent=(t==="PASSPORT"?"🛂 PHOTO OF PASSPORT *":"📄 PHOTO OF ID *")}
+function showRegStep(n){document.getElementById("regStep1").style.display=n===1?"block":"none";document.getElementById("regStep2").style.display=n===2?"block":"none";document.getElementById("regStep3").style.display=n===3?"block":"none";if(n===2){var t=getDocType();document.getElementById("step2Hint").textContent=(t==="PASSPORT"?"You chose PASSPORT in Step 1 — upload photo of PASSPORT only. Check it before accepting.":"You chose ID in Step 1 — upload photo of ID only. Check it before accepting.");document.getElementById("fieldIdPhoto").style.display=(t==="ID"?"block":"none");document.getElementById("fieldPassPhoto").style.display=(t==="PASSPORT"?"block":"none");}}
+document.getElementById("goStep2Btn").addEventListener("click",function(){var name=document.getElementById("regName").value.trim();var email=document.getElementById("regEmail").value.trim();var phone=document.getElementById("regPhone").value.trim();var idNo=document.getElementById("regIdNo").value.trim();var dob=document.getElementById("regDob").value;if(!name||!email||!phone||!idNo||!dob){showAuthMsg("Please fill all Step 1 fields.");return}var t=getDocType();if(t==="ID"&&!/^[0-9]{7,10}$/.test(idNo.replace(/\s/g,""))){showAuthMsg("ID No looks invalid.");return}if(t==="PASSPORT"&&idNo.length<6){showAuthMsg("Passport No looks too short.");return}if(email.indexOf("@")<0){showAuthMsg("Enter valid email.");return}hideVerifyBox();showRegStep(2)});
+document.getElementById("backStep1Btn").addEventListener("click",function(){showRegStep(1)});
+document.getElementById("backStep2Btn").addEventListener("click",function(){showRegStep(2);hideStep3Msg()});
+function readFile(file){return new Promise(function(res){var r=new FileReader();r.onload=function(){res(r.result)};r.readAsDataURL(file)})}
 function cleanText(s){return (s||"").toLowerCase().replace(/[^a-z0-9]/g,"")}
 function cleanNum(s){return (s||"").replace(/[^a-z0-9]/gi,"").toLowerCase()}
-async function ocrImage(file){var result = await Tesseract.recognize(file, 'eng', { logger: function(m){ if(m.status==='recognizing text'){ showVerifyBox("🔍 Reading photo... "+Math.round((m.progress||0)*100)+"% — please wait", "wait"); } } });return result.data.text || "";}
+async function ocrImage(file){var result=await Tesseract.recognize(file,'eng',{logger:function(m){if(m.status==='recognizing text'){showVerifyBox("🔍 Reading photo... "+Math.round((m.progress||0)*100)+"% — please wait","wait")}}});return result.data.text||""}
 const ADMINS=[{email:"admin1@gmail.com",pass:"1234",role:"admin1",name:"Admin 1"},{email:"admin2@gmail.com",pass:"1234",role:"admin2",name:"Admin 2"}];
-document.getElementById("verifyBtn").addEventListener("click", async function(){
+function resetDocCheck(){photoAccepted.doc=false;document.getElementById("checkDocBox").classList.remove("accepted");document.getElementById("docCheckStatus").textContent="";document.getElementById("docCheckStatus").className="check-status";document.getElementById("docCheckActions").style.display="none"}
+function resetSelfieCheck(){photoAccepted.selfie=false;document.getElementById("checkSelfieBox").classList.remove("accepted");document.getElementById("selfieCheckStatus").textContent="";document.getElementById("selfieCheckStatus").className="check-status";document.getElementById("selfieCheckActions").style.display="none"}
+function showDocPreview(src,isPass){
+  if(isPass){document.getElementById("regPassPreview").src=src;document.getElementById("regPassPreview").style.display="block";document.getElementById("regIdPreview").style.display="none"}
+  else{document.getElementById("regIdPreview").src=src;document.getElementById("regIdPreview").style.display="block";document.getElementById("regPassPreview").style.display="none"}
+  resetDocCheck();
+  document.getElementById("docCheckActions").style.display="block";
+  var st=document.getElementById("docCheckStatus");st.textContent="⚠️ NOT YET ACCEPTED — Look at photo above. If clear press USE THIS PHOTO. If not clear press DELETE.";st.className="check-status wait";
+}
+function showSelfiePreview(src){
+  document.getElementById("regSelfiePreview").src=src;document.getElementById("regSelfiePreview").style.display="block";
+  resetSelfieCheck();
+  document.getElementById("selfieCheckActions").style.display="block";
+  var st=document.getElementById("selfieCheckStatus");st.textContent="⚠️ NOT YET ACCEPTED — Look at photo above. If clear press USE THIS PHOTO. If not clear press DELETE.";st.className="check-status wait";
+}
+document.getElementById("useDocBtn").addEventListener("click",function(){photoAccepted.doc=true;document.getElementById("checkDocBox").classList.add("accepted");document.getElementById("docCheckActions").style.display="none";var st=document.getElementById("docCheckStatus");st.textContent="✅ PHOTO ACCEPTED — You checked it and chose USE THIS PHOTO.";st.className="check-status ok";showToast("Document photo accepted")});
+document.getElementById("delDocBtn").addEventListener("click",function(){var t=getDocType();if(t==="ID")document.getElementById("regIdPhoto").value="";else document.getElementById("regPassportPhoto").value="";document.getElementById("regIdPreview").style.display="none";document.getElementById("regPassPreview").style.display="none";resetDocCheck();var st=document.getElementById("docCheckStatus");st.textContent="🗑 PHOTO DELETED — Please upload a new clear photo.";st.className="check-status wait";showToast("Photo deleted — upload again")});
+document.getElementById("useSelfieBtn").addEventListener("click",function(){photoAccepted.selfie=true;document.getElementById("checkSelfieBox").classList.add("accepted");document.getElementById("selfieCheckActions").style.display="none";var st=document.getElementById("selfieCheckStatus");st.textContent="✅ PHOTO ACCEPTED — You checked it and chose USE THIS PHOTO.";st.className="check-status ok";showToast("Personal photo accepted")});
+document.getElementById("delSelfieBtn").addEventListener("click",function(){document.getElementById("regSelfiePhoto").value="";document.getElementById("regSelfiePreview").style.display="none";resetSelfieCheck();var st=document.getElementById("selfieCheckStatus");st.textContent="🗑 PHOTO DELETED — Please upload a new clear photo.";st.className="check-status wait";showToast("Photo deleted — upload again")});
+document.addEventListener("change",function(e){
+  if(e.target&&e.target.id==="adPhoto"){var f=e.target.files[0];var pv=document.getElementById("adPhotoPreview");if(f&&pv){var r=new FileReader();r.onload=function(ev){pv.src=ev.target.result;pv.style.display="block"};r.readAsDataURL(f)}}
+  if(e.target&&e.target.id==="regIdPhoto"){var f=e.target.files[0];if(f){var r=new FileReader();r.onload=function(ev){showDocPreview(ev.target.result,false)};r.readAsDataURL(f)}}
+  if(e.target&&e.target.id==="regPassportPhoto"){var f=e.target.files[0];if(f){var r=new FileReader();r.onload=function(ev){showDocPreview(ev.target.result,true)};r.readAsDataURL(f)}}
+  if(e.target&&e.target.id==="regSelfiePhoto"){var f=e.target.files[0];if(f){var r=new FileReader();r.onload=function(ev){showSelfiePreview(ev.target.result)};r.readAsDataURL(f)}}
+  if(e.target&&e.target.name==="docType"){updateDocNoLabel();resetDocCheck();document.getElementById("regIdPreview").style.display="none";document.getElementById("regPassPreview").style.display="none";document.getElementById("regIdPhoto").value="";document.getElementById("regPassportPhoto").value="";var st=document.getElementById("docCheckStatus");st.textContent="";st.className="check-status"}
+});
+document.getElementById("verifyBtn").addEventListener("click",async function(){
   var docType=getDocType();
   var idPhoto=document.getElementById("regIdPhoto").files[0];
   var passPhoto=document.getElementById("regPassportPhoto").files[0];
   var selfiePhoto=document.getElementById("regSelfiePhoto").files[0];
-  var p1=document.getElementById("regPass").value;var p2=document.getElementById("regPass2").value;
   if(docType==="ID"&&!idPhoto){showVerifyBox("❌ WRONG INFORMATION — You chose ID in Step 1. Upload PHOTO OF ID.","bad");return}
   if(docType==="PASSPORT"&&!passPhoto){showVerifyBox("❌ WRONG INFORMATION — You chose PASSPORT in Step 1. Upload PHOTO OF PASSPORT.","bad");return}
   if(!selfiePhoto){showVerifyBox("❌ WRONG INFORMATION — Upload PERSONAL PHOTO.","bad");return}
-  if(p1.length<6){showVerifyBox("❌ Password must be at least 6 characters.","bad");return}
-  if(p1!==p2){showVerifyBox("❌ Passwords do not match.","bad");return}
+  if(!photoAccepted.doc){showVerifyBox("❌ PHOTO NOT ACCEPTED — Check your ID / Passport photo above. Press ✅ USE THIS PHOTO if it is clear, or 🗑 DELETE if not clear.","bad");return}
+  if(!photoAccepted.selfie){showVerifyBox("❌ PHOTO NOT ACCEPTED — Check your PERSONAL PHOTO above. Press ✅ USE THIS PHOTO if it is clear, or 🗑 DELETE if not clear.","bad");return}
   var email=document.getElementById("regEmail").value.trim().toLowerCase();
   if(ADMINS.some(function(a){return a.email===email})){showVerifyBox("❌ That email is for admin.","bad");return}
   if(getUsers().some(function(u){return u.email===email})){showVerifyBox("❌ This email already has an account.","bad");return}
-  var btn=document.getElementById("verifyBtn"); btn.disabled=true; btn.textContent="VERIFYING PHOTO...";
+  var btn=document.getElementById("verifyBtn");btn.disabled=true;btn.textContent="VERIFYING PHOTO...";
   try{
-    var docFile = docType==="ID" ? idPhoto : passPhoto;
-    var ocrText = await ocrImage(docFile);
-    var ocrClean = cleanText(ocrText);
-    var stepName = document.getElementById("regName").value.trim();
-    var stepDocNo = document.getElementById("regIdNo").value.trim();
-    var stepDob = document.getElementById("regDob").value;
-    var dobYear = stepDob ? stepDob.split("-")[0] : "";
-    var nameParts = stepName.toLowerCase().split(/\s+/).filter(function(w){return w.length>=3});
-    var nameFound = 0;
-    nameParts.forEach(function(w){ if(ocrClean.indexOf(cleanText(w))>-1) nameFound++; });
-    var nameOk = (nameParts.length>=2) ? (nameFound>=2) : (nameFound>=1);
-    var docClean = cleanNum(stepDocNo);
-    var docOk = ocrClean.indexOf(docClean)>-1;
-    if(!docOk && docClean.length>=7){
-      var hits=0; for(var i=0;i<docClean.length;i++){ if(ocrClean.indexOf(docClean[i])>-1) hits++; }
-      docOk = (hits/docClean.length >= 0.85);
-      if(!docOk && ocrClean.indexOf(docClean.slice(1))>-1) docOk=true;
-      if(!docOk && ocrClean.indexOf(docClean.slice(0,-1))>-1) docOk=true;
-    }
-    if(!nameOk || !docOk){
-      var reasons=[];
-      if(!nameOk) reasons.push("Name '"+stepName+"' NOT found in photo");
-      if(!docOk) reasons.push((docType==="ID"?"ID No":"Passport No")+" '"+stepDocNo+"' NOT found in photo");
-      showVerifyBox("❌ WRONG INFORMATION — Photo does NOT match Step 1. "+reasons.join(" • ")+". Please upload the CORRECT "+docType+" photo with clear text, or fix Step 1.", "bad");
+    var docFile=docType==="ID"?idPhoto:passPhoto;
+    var ocrText=await ocrImage(docFile);
+    var ocrClean=cleanText(ocrText);
+    var stepName=document.getElementById("regName").value.trim();
+    var stepDocNo=document.getElementById("regIdNo").value.trim();
+    var stepDob=document.getElementById("regDob").value;
+    var nameParts=stepName.toLowerCase().split(/\s+/).filter(function(w){return w.length>=3});
+    var nameFound=0;nameParts.forEach(function(w){if(ocrClean.indexOf(cleanText(w))>-1)nameFound++});
+    var nameOk=(nameParts.length>=2)?(nameFound>=2):(nameFound>=1);
+    var docClean=cleanNum(stepDocNo);
+    var docOk=ocrClean.indexOf(docClean)>-1;
+    if(!docOk&&docClean.length>=7){var hits=0;for(var i=0;i<docClean.length;i++){if(ocrClean.indexOf(docClean[i])>-1)hits++}docOk=(hits/docClean.length>=0.85);if(!docOk&&ocrClean.indexOf(docClean.slice(1))>-1)docOk=true;if(!docOk&&ocrClean.indexOf(docClean.slice(0,-1))>-1)docOk=true}
+    if(!nameOk||!docOk){
+      var reasons=[];if(!nameOk)reasons.push("Name '"+stepName+"' NOT found in photo");if(!docOk)reasons.push((docType==="ID"?"ID No":"Passport No")+" '"+stepDocNo+"' NOT found in photo");
+      showVerifyBox("❌ WRONG INFORMATION — Photo does NOT match Step 1. "+reasons.join(" • ")+". Please DELETE this photo and upload the CORRECT "+docType+" photo with clear text, or fix Step 1.","bad");
       showAuthMsg("❌ WRONG INFORMATION — Registration stopped. Photo does not match Step 1.");
-      btn.disabled=false; btn.textContent="VERIFY PHOTO & SEND CODE →";
-      return;
+      btn.disabled=false;btn.textContent="VERIFY PHOTO & SEND CODE →";return;
     }
-    var docData = await readFile(docFile);
-    var selfieData = await readFile(selfiePhoto);
-    pendingReg={name:stepName,email:email,phone:document.getElementById("regPhone").value.trim(),docType:docType,idNo:stepDocNo,dob:stepDob,pass:btoa(p1),docPhoto:docData,idPhoto:(docType==="ID"?docData:""),passportPhoto:(docType==="PASSPORT"?docData:""),selfiePhoto:selfieData,ocrText:ocrText,created:new Date().toISOString(),verified:true};
-    showVerifyBox("✅ CORRECT — Photo matches Step 1 (Name + "+docType+" No found). Sending code...", "ok");
-    btn.disabled=false; btn.textContent="VERIFY PHOTO & SEND CODE →";
-    setTimeout(function(){ sendVerificationCode(); }, 600);
-  }catch(err){
-    showVerifyBox("❌ WRONG INFORMATION — Could not read photo clearly. Take a brighter, flat, full photo and try again.", "bad");
-    btn.disabled=false; btn.textContent="VERIFY PHOTO & SEND CODE →";
-  }
+    var docData=await readFile(docFile);var selfieData=await readFile(selfiePhoto);
+    pendingReg={name:stepName,email:email,phone:document.getElementById("regPhone").value.trim(),docType:docType,idNo:stepDocNo,dob:stepDob,pass:"",docPhoto:docData,idPhoto:(docType==="ID"?docData:""),passportPhoto:(docType==="PASSPORT"?docData:""),selfiePhoto:selfieData,ocrText:ocrText,created:new Date().toISOString(),verified:true};
+    showVerifyBox("✅ CORRECT — Photo matches Step 1 (Name + "+docType+" No found). Sending code...","ok");
+    btn.disabled=false;btn.textContent="VERIFY PHOTO & SEND CODE →";
+    setTimeout(function(){sendVerificationCode()},600);
+  }catch(err){showVerifyBox("❌ WRONG INFORMATION — Could not read photo clearly. DELETE it and take a brighter, flat, full photo and try again.","bad");btn.disabled=false;btn.textContent="VERIFY PHOTO & SEND CODE →"}
 });
-function sendVerificationCode(){
-  sentCode=String(Math.floor(100000+Math.random()*900000));codeExpiresAt=Date.now()+5*60*1000;
-  document.getElementById("codeSentTo").textContent=pendingReg.phone+" / "+pendingReg.email;
-  document.getElementById("demoCodeHint").textContent="DEMO MODE: Your code is "+sentCode;
-  showRegStep(3);showAuthMsg("✅ Photo verified. Code sent. Enter it to create account.");
-}
-document.getElementById("resendCodeBtn").addEventListener("click", function(){if(!pendingReg)return;sendVerificationCode();showToast("New code sent")});
-document.getElementById("registerForm").addEventListener("submit", function(e){
+function sendVerificationCode(){sentCode=String(Math.floor(100000+Math.random()*900000));codeExpiresAt=Date.now()+5*60*1000;document.getElementById("codeSentTo").textContent=pendingReg.phone+" / "+pendingReg.email;document.getElementById("demoCodeHint").textContent="DEMO MODE: Your code is "+sentCode;hideStep3Msg();document.getElementById("regPass").value="";document.getElementById("regPass2").value="";document.getElementById("regCode").value="";showRegStep(3);showAuthMsg("✅ Photo verified. Now create password + enter code.")}
+document.getElementById("resendCodeBtn").addEventListener("click",function(){if(!pendingReg)return;sendVerificationCode();showToast("New code sent")});
+document.getElementById("registerForm").addEventListener("submit",function(e){
   e.preventDefault();
   if(!pendingReg){showAuthMsg("Please complete Step 1 and Step 2 first.");showRegStep(1);return}
+  var p1=document.getElementById("regPass").value;var p2=document.getElementById("regPass2").value;
+  if(!p1||p1.length<6){showStep3Msg("❌ Password must be at least 6 characters.");return}
+  if(p1!==p2){showStep3Msg("❌ Passwords do not match. Type the same password in both boxes.");return}
   var entered=document.getElementById("regCode").value.trim();
-  if(Date.now()>codeExpiresAt){showAuthMsg("❌ Code expired. Tap RESEND CODE.");return}
-  if(entered!==sentCode){showAuthMsg("❌ Wrong verification code.");return}
+  if(!entered){showStep3Msg("❌ Enter the verification code.");return}
+  if(Date.now()>codeExpiresAt){showStep3Msg("❌ Code expired. Tap RESEND CODE.");return}
+  if(entered!==sentCode){showStep3Msg("❌ Wrong verification code.");return}
+  pendingReg.pass=btoa(p1);
   var users=getUsers();users.push(pendingReg);localStorage.setItem("darius_users",JSON.stringify(users));
   localStorage.setItem("darius_session",JSON.stringify({name:pendingReg.name,email:pendingReg.email,role:"customer"}));
-  var nm=pendingReg.name;pendingReg=null;sentCode="";updateAuthUI();renderAdminPanel();
+  var nm=pendingReg.name;pendingReg=null;sentCode="";photoAccepted={doc:false,selfie:false};updateAuthUI();renderAdminPanel();
   showAuthMsg("✅ Verified! Account created. Welcome, "+nm);setTimeout(closeAuth,1200);showToast("Verified! Welcome, "+nm+"!");
-  document.getElementById("registerForm").reset();document.querySelector('input[name="docType"][value="ID"]').checked=true;updateDocNoLabel();showRegStep(1);
-  ["regIdPreview","regPassPreview","regSelfiePreview"].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display="none";});hideVerifyBox();
+  document.getElementById("registerForm").reset();document.querySelector('input[name="docType"][value="ID"]').checked=true;updateDocNoLabel();showRegStep(1);hideStep3Msg();
+  ["regIdPreview","regPassPreview","regSelfiePreview"].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display="none"});resetDocCheck();resetSelfieCheck();hideVerifyBox();
 });
-document.getElementById("loginForm").addEventListener("submit", function(e){e.preventDefault();var email=document.getElementById("loginEmail").value.trim().toLowerCase();var pass=document.getElementById("loginPass").value;
+document.getElementById("loginForm").addEventListener("submit",function(e){e.preventDefault();var email=document.getElementById("loginEmail").value.trim().toLowerCase();var pass=document.getElementById("loginPass").value;
 var admin=ADMINS.find(function(a){return a.email===email&&a.pass===pass});
 if(admin){localStorage.setItem("darius_session",JSON.stringify({name:admin.name,email:admin.email,role:admin.role}));updateAuthUI();renderAdminPanel();showAuthMsg("Welcome, "+admin.name);setTimeout(closeAuth,900);showToast("Welcome, "+admin.name+"!");return}
 var user=getUsers().find(function(u){return u.email===email&&u.pass===btoa(pass)});if(!user){showAuthMsg("Wrong email or password.");return}localStorage.setItem("darius_session",JSON.stringify({name:user.name,email:user.email,role:"customer"}));updateAuthUI();showAuthMsg("Welcome back, "+user.name+"!");setTimeout(closeAuth,900);showToast("Welcome back, "+user.name+"!")});
@@ -385,25 +408,24 @@ if(navAdmin)navAdmin.style.display=isAdmin?"inline-flex":"none";
 if(adCard)adCard.style.display=isAdmin1?"block":"none";
 if(adHint)adHint.style.display=isAdmin1?"block":"none";
 if(isAdmin)renderAdminPanel();
-if(s){var label=s.role==="admin1"?"🔐 ADMIN 1":s.role==="admin2"?"🔐 ADMIN 2":"👤 "+s.name;area.innerHTML='<span class="auth-user">'+label+'</span><button type="button" class="btn btn-outline" style="padding:8px 12px;font-size:.8rem;background:#fff" id="logoutBtn">LOGOUT</button>';var lb=document.getElementById("logoutBtn");if(lb)lb.addEventListener("click", logoutUser);var gn=document.getElementById("guestName");if(gn&&!gn.value)gn.value=s.name;var ge=document.getElementById("guestEmail");if(ge&&!ge.value)ge.value=s.email}else{area.innerHTML='<button type="button" class="btn btn-outline" style="padding:8px 12px;font-size:.8rem;background:#fff" id="btnLogin2">LOGIN</button><button type="button" class="btn btn-primary" style="padding:8px 12px;font-size:.8rem" id="btnRegister2">REGISTER</button>';document.getElementById("btnLogin2").addEventListener("click", function(){openAuth("login")});document.getElementById("btnRegister2").addEventListener("click", function(){openAuth("register")});}}
+if(s){var label=s.role==="admin1"?"🔐 ADMIN 1":s.role==="admin2"?"🔐 ADMIN 2":"👤 "+s.name;area.innerHTML='<span class="auth-user">'+label+'</span><button type="button" class="btn btn-outline" style="padding:8px 12px;font-size:.8rem;background:#fff" id="logoutBtn">LOGOUT</button>';var lb=document.getElementById("logoutBtn");if(lb)lb.addEventListener("click",logoutUser);var gn=document.getElementById("guestName");if(gn&&!gn.value)gn.value=s.name;var ge=document.getElementById("guestEmail");if(ge&&!ge.value)ge.value=s.email}else{area.innerHTML='<button type="button" class="btn btn-outline" style="padding:8px 12px;font-size:.8rem;background:#fff" id="btnLogin2">LOGIN</button><button type="button" class="btn btn-primary" style="padding:8px 12px;font-size:.8rem" id="btnRegister2">REGISTER</button>';document.getElementById("btnLogin2").addEventListener("click",function(){openAuth("login")});document.getElementById("btnRegister2").addEventListener("click",function(){openAuth("register")});}}
 function renderAdminPanel(){
-  var s=getSession(); if(!s||(s.role!=="admin1"&&s.role!=="admin2"))return;
-  var people=getUsers(); var bookings=JSON.parse(localStorage.getItem("darius_bookings")||"[]");
+  var s=getSession();if(!s||(s.role!=="admin1"&&s.role!=="admin2"))return;
+  var people=getUsers();var bookings=JSON.parse(localStorage.getItem("darius_bookings")||"[]");
   document.getElementById("statPeople").textContent=people.length;
   document.getElementById("statBookings").textContent=bookings.length;
   document.getElementById("statPending").textContent=bookings.filter(function(b){return b.status==="PENDING"}).length;
   document.getElementById("adminWelcome").textContent=(s.role==="admin1"?"Admin 1":"Admin 2")+" — "+(s.role==="admin1"?"Full access":"Bookings + People");
   document.getElementById("adminRoleBadge").innerHTML=s.role==="admin1"?'<span class="badge-admin1">ADMIN 1 • FULL ACCESS</span>':'<span class="badge-admin2">ADMIN 2 • BOOKINGS + PEOPLE</span>';
   var pb=document.getElementById("adminPeopleBody");
-  if(pb){ pb.innerHTML=people.length?people.map(function(u,i){return '<tr><td>'+(i+1)+'</td><td>'+u.name+'</td><td>'+u.email+'<br><small>'+(u.phone||"")+'</small></td><td>'+(u.docType||"ID")+'</td><td>'+(u.idNo||"—")+'</td><td>'+(u.verified?"✅ VERIFIED":"❌")+'</td><td><button type="button" class="btn btn-outline" style="padding:5px 9px;font-size:.75rem" onclick="viewUserDocs('+i+')">VIEW DOCS</button></td><td>'+(u.created?new Date(u.created).toLocaleDateString("en-GB"):"—")+'</td></tr>'}).join(""):'<tr><td colspan="8" style="text-align:center;color:var(--muted)">No registered people yet.</td></tr>'; }
+  if(pb){pb.innerHTML=people.length?people.map(function(u,i){return '<tr><td>'+(i+1)+'</td><td>'+u.name+'</td><td>'+u.email+'<br><small>'+(u.phone||"")+'</small></td><td>'+(u.docType||"ID")+'</td><td>'+(u.idNo||"—")+'</td><td>'+(u.verified?"✅ VERIFIED":"❌")+'</td><td><button type="button" class="btn btn-outline" style="padding:5px 9px;font-size:.75rem" onclick="viewUserDocs('+i+')">VIEW DOCS</button></td><td>'+(u.created?new Date(u.created).toLocaleDateString("en-GB"):"—")+'</td></tr>'}).join(""):'<tr><td colspan="8" style="text-align:center;color:var(--muted)">No registered people yet.</td></tr>';}
   document.getElementById("noPeopleMsg").style.display=people.length?"none":"block";
   var bb=document.getElementById("adminBookingsBody");
-  if(bb){ bb.innerHTML=bookings.length?bookings.map(function(b){var st=b.status||"PENDING";var cls=st==="APPROVED"?"badge-approved":st==="REJECTED"?"badge-rejected":"badge-pending";var act=st==="PENDING"?'<button type="button" class="btn btn-primary" style="padding:6px 10px;font-size:.75rem" onclick="setBookingStatus('+b.id+',\'APPROVED\')">✅ APPROVE</button> <button type="button" class="btn btn-outline" style="padding:6px 10px;font-size:.75rem" onclick="setBookingStatus('+b.id+',\'REJECTED\')">❌ REJECT</button>':st==="APPROVED"?'<button type="button" class="btn btn-outline" style="padding:6px 10px;font-size:.75rem" onclick="setBookingStatus('+b.id+',\'REJECTED\')">❌ REJECT</button>':'<button type="button" class="btn btn-primary" style="padding:6px 10px;font-size:.75rem" onclick="setBookingStatus('+b.id+',\'APPROVED\')">✅ APPROVE</button>';return '<tr><td>'+(b.created?new Date(b.created).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"—")+'</td><td><strong>'+b.name+'</strong><br><small>'+b.contact+'</small></td><td>'+b.dest+'</td><td>'+(b.date||"—")+'</td><td>'+(b.guests||"—")+'</td><td><span class="'+cls+'">'+st+'</span></td><td style="white-space:nowrap">'+act+'</td></tr>'}).join(""):'<tr><td colspan="7" style="text-align:center;color:var(--muted)">No bookings yet.</td></tr>'; }
+  if(bb){bb.innerHTML=bookings.length?bookings.map(function(b){var st=b.status||"PENDING";var cls=st==="APPROVED"?"badge-approved":st==="REJECTED"?"badge-rejected":"badge-pending";var act=st==="PENDING"?'<button type="button" class="btn btn-primary" style="padding:6px 10px;font-size:.75rem" onclick="setBookingStatus('+b.id+',\'APPROVED\')">✅ APPROVE</button> <button type="button" class="btn btn-outline" style="padding:6px 10px;font-size:.75rem" onclick="setBookingStatus('+b.id+',\'REJECTED\')">❌ REJECT</button>':st==="APPROVED"?'<button type="button" class="btn btn-outline" style="padding:6px 10px;font-size:.75rem" onclick="setBookingStatus('+b.id+',\'REJECTED\')">❌ REJECT</button>':'<button type="button" class="btn btn-primary" style="padding:6px 10px;font-size:.75rem" onclick="setBookingStatus('+b.id+',\'APPROVED\')">✅ APPROVE</button>';return '<tr><td>'+(b.created?new Date(b.created).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"—")+'</td><td><strong>'+b.name+'</strong><br><small>'+b.contact+'</small></td><td>'+b.dest+'</td><td>'+(b.date||"—")+'</td><td>'+(b.guests||"—")+'</td><td><span class="'+cls+'">'+st+'</span></td><td style="white-space:nowrap">'+act+'</td></tr>'}).join(""):'<tr><td colspan="7" style="text-align:center;color:var(--muted)">No bookings yet.</td></tr>';}
   document.getElementById("noBookingsMsg").style.display=bookings.length?"none":"block";
 }
 function viewUserDocs(i){var u=getUsers()[i];if(!u)return;document.getElementById("docViewerTitle").textContent="📄 "+u.name+" — "+(u.docType||"ID")+" No: "+(u.idNo||"—")+" • "+(u.phone||"");document.getElementById("docTypeLabel").textContent="PHOTO OF "+(u.docType||"ID");document.getElementById("docIdImg").src=u.docPhoto||u.idPhoto||u.passportPhoto||"";document.getElementById("docSelfieImg").src=u.selfiePhoto||"";document.getElementById("docOcrText").textContent="Text read from photo (OCR):\n"+(u.ocrText||"—");document.getElementById("adminDocViewer").style.display="block";document.getElementById("adminDocViewer").scrollIntoView({behavior:"smooth"})}
-document.getElementById("closeDocsBtn").addEventListener("click", function(){document.getElementById("adminDocViewer").style.display="none"});
+document.getElementById("closeDocsBtn").addEventListener("click",function(){document.getElementById("adminDocViewer").style.display="none"});
 function setBookingStatus(id,status){var bookings=JSON.parse(localStorage.getItem("darius_bookings")||"[]");var b=bookings.find(function(x){return x.id===id});if(!b)return;if(!confirm((status==="APPROVED"?"Approve":"Reject")+" this booking for "+b.name+"?"))return;b.status=status;localStorage.setItem("darius_bookings",JSON.stringify(bookings));renderAdminPanel();showToast("Booking "+status.toLowerCase())}
 renderHomeAndPopular();renderAdminAds();updateAuthUI();renderAdminPanel();renderAllSites();renderLiveStops();renderSwahili();convertKes();updateDocNoLabel();
-console.log("Buttons ready - navigateTo loaded");
 </script></body></html>
