@@ -154,10 +154,10 @@ h1,h2,h3,h4,.section-heading,.brand h1,.nav-link,.btn,.chip,.slide-badge,.ad-lab
 <div style="overflow-x:auto"><table class="admin-table"><thead><tr><th>DATE / TIME</th><th>CUSTOMER</th><th>DESTINATION</th><th>DATE OF TOUR</th><th>GUESTS</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody id="adminBookingsBody"></tbody></table></div>
 <div id="noBookingsMsg" style="background:var(--surface-alt);border-radius:12px;padding:14px;text-align:center;color:var(--muted);font-size:.88rem;margin-top:10px">No bookings yet.</div>
 <h3 class="section-heading" style="font-size:1.05rem;margin-top:22px">👥 ALL REGISTERED PEOPLE — VERIFIED</h3>
-<p class="section-sub">Everyone who registered and passed ID + Passport + Code verification. Tap VIEW DOCS to see their ID / Passport photos.</p>
+<p class="section-sub">Everyone who registered and passed verification. Tap VIEW DOCS to see their photos.</p>
 <div style="overflow-x:auto"><table class="admin-table"><thead><tr><th>#</th><th>NAME</th><th>EMAIL / PHONE</th><th>ID NO</th><th>VERIFIED</th><th>DOCS</th><th>REGISTERED ON</th></tr></thead><tbody id="adminPeopleBody"></tbody></table></div>
 <div id="noPeopleMsg" style="background:var(--surface-alt);border-radius:12px;padding:14px;text-align:center;color:var(--muted);font-size:.88rem;margin-top:10px">No registered people yet.</div>
-<div id="adminDocViewer" style="display:none;margin-top:14px;background:var(--surface-alt);padding:14px;border-radius:12px"><h4 id="docViewerTitle" style="color:var(--secondary)"></h4><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px"><div><strong style="font-size:.8rem">PHOTO OF ID</strong><img id="docIdImg" style="width:100%;border-radius:10px;margin-top:6px;border:1px solid var(--border)"/></div><div><strong style="font-size:.8rem">PHOTO OF PASSPORT</strong><img id="docPassImg" style="width:100%;border-radius:10px;margin-top:6px;border:1px solid var(--border)"/></div></div><button class="btn btn-outline" style="margin-top:10px" onclick="document.getElementById('adminDocViewer').style.display='none'">CLOSE DOCS</button></div>
+<div id="adminDocViewer" style="display:none;margin-top:14px;background:var(--surface-alt);padding:14px;border-radius:12px"><h4 id="docViewerTitle" style="color:var(--secondary)"></h4><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:10px"><div><strong style="font-size:.8rem">PHOTO OF ID</strong><img id="docIdImg" style="width:100%;border-radius:10px;margin-top:6px;border:1px solid var(--border)"/></div><div><strong style="font-size:.8rem">PHOTO OF PASSPORT</strong><img id="docPassImg" style="width:100%;border-radius:10px;margin-top:6px;border:1px solid var(--border)"/></div><div><strong style="font-size:.8rem">PERSONAL PHOTO</strong><img id="docSelfieImg" style="width:100%;border-radius:10px;margin-top:6px;border:1px solid var(--border)"/></div></div><button class="btn btn-outline" style="margin-top:10px" onclick="document.getElementById('adminDocViewer').style.display='none'">CLOSE DOCS</button></div>
 </div></section>
 </main>
 <div class="auth-overlay" id="authOverlay" onclick="if(event.target===this)closeAuth()"><div class="auth-box">
@@ -173,20 +173,17 @@ h1,h2,h3,h4,.section-heading,.brand h1,.nav-link,.btn,.chip,.slide-badge,.ad-lab
     <div class="field"><label>PHONE NO *</label><input type="tel" id="regPhone" required placeholder="+254712345678"/></div>
     <div class="field"><label>ID NO *</label><input type="text" id="regIdNo" required placeholder="e.g. 12345678"/></div>
     <div class="field"><label>DATE OF BIRTH *</label><input type="date" id="regDob" required/></div>
-    <button type="button" class="btn btn-primary" style="width:100%;padding:12px" onclick="goRegStep2()">NEXT: ID & PASSPORT →</button>
+    <button type="button" class="btn btn-primary" style="width:100%;padding:12px" onclick="goRegStep2()">NEXT: PHOTOS →</button>
   </div>
   <div id="regStep2" style="display:none">
-    <span class="step-pill">STEP 2 OF 3 — ID + PASSPORT MUST MATCH</span>
-    <p style="font-size:.82rem;background:#FFF3CD;padding:10px;border-radius:10px;margin-bottom:10px">Names and ID No on ID and Passport must match each other and Step 1, or registration will NOT continue.</p>
-    <div class="field"><label>PHOTO OF ID (FRONT) *</label><input type="file" id="regIdPhoto" accept="image/*"/><img id="regIdPreview" class="doc-preview" alt="ID preview"/></div>
-    <div class="field"><label>NAME AS ON ID *</label><input type="text" id="regNameOnId" placeholder="Exactly as on ID"/></div>
-    <div class="field"><label>ID NO AS ON ID *</label><input type="text" id="regIdNoOnId" placeholder="Exactly as on ID"/></div>
-    <div class="field"><label>PHOTO OF PASSPORT *</label><input type="file" id="regPassportPhoto" accept="image/*"/><img id="regPassPreview" class="doc-preview" alt="Passport preview"/></div>
-    <div class="field"><label>NAME AS ON PASSPORT *</label><input type="text" id="regNameOnPassport" placeholder="Exactly as on Passport"/></div>
-    <div class="field"><label>ID NO / PASSPORT NO AS ON PASSPORT *</label><input type="text" id="regIdNoOnPassport" placeholder="Exactly as on Passport"/></div>
+    <span class="step-pill">STEP 2 OF 3 — UPLOAD PHOTOS ONLY</span>
+    <p style="font-size:.82rem;background:#FFF3CD;padding:10px;border-radius:10px;margin-bottom:10px">Just upload photos. No typing of names again.</p>
+    <div class="field"><label>📄 PHOTO OF ID *</label><input type="file" id="regIdPhoto" accept="image/*"/><img id="regIdPreview" class="doc-preview" alt="ID preview"/></div>
+    <div class="field"><label>🛂 PHOTO OF PASSPORT *</label><input type="file" id="regPassportPhoto" accept="image/*"/><img id="regPassPreview" class="doc-preview" alt="Passport preview"/></div>
+    <div class="field"><label>👤 PERSONAL PHOTO / SELFIE *</label><input type="file" id="regSelfiePhoto" accept="image/*"/><img id="regSelfiePreview" class="doc-preview" alt="Selfie preview"/><small style="font-size:.78rem;color:var(--muted)">Take a clear photo of your face, looking at camera.</small></div>
     <div class="field"><label>PASSWORD *</label><input type="password" id="regPass" placeholder="Min 6 characters"/></div>
     <div class="field"><label>CONFIRM PASSWORD *</label><input type="password" id="regPass2" placeholder="Repeat password"/></div>
-    <div style="display:flex;gap:8px"><button type="button" class="btn btn-outline" style="flex:1" onclick="showRegStep(1)">← BACK</button><button type="button" class="btn btn-primary" style="flex:1" onclick="checkDocumentsAndSendCode()">VERIFY DOCS & SEND CODE →</button></div>
+    <div style="display:flex;gap:8px"><button type="button" class="btn btn-outline" style="flex:1" onclick="showRegStep(1)">← BACK</button><button type="button" class="btn btn-primary" style="flex:1" onclick="checkDocumentsAndSendCode()">SEND CODE →</button></div>
   </div>
   <div id="regStep3" style="display:none">
     <span class="step-pill">STEP 3 OF 3 — VERIFICATION CODE</span>
@@ -212,7 +209,7 @@ const touristSites=[
 {name:"Nairobi National Park & Giraffe Centre",cat:"wildlife",popularRank:"#2 BEST DAY TRIP",duration:"Full Day (8 hrs)",color:"linear-gradient(135deg,#1E4D3B,#3C7A61)",desc:"Spot black rhinos and lions against Nairobi's skyline, plus feed endangered Rothschild's giraffes."},
 {name:"Tsavo East & Tsavo West",cat:"wildlife",popularRank:"",duration:"3 Days",color:"linear-gradient(135deg,#9C4221,#C05621)",desc:"Famous red-dust elephants, Mzima Springs underwater hippo tank, and Shetani lava flows."},
 {name:"Diani Beach & Wasini Island",cat:"coastal",popularRank:"#4 TOP BEACH ESCAPE",duration:"3–5 Days",color:"linear-gradient(135deg,#16606E,#2A9D8F)",desc:"White coral sands, Kisite Marine Park dolphin snorkeling, and Swahili seafood dhow cruises."},
-{name:"Lamu Island & Old Town",cat:"coastal",popularRank:"",duration:"3–4 Days",color:"linear-gradient(135deg,#0E7C7B,#2A9D8F)",desc:"【entity-UNESCO¦canonical_name=UNESCO】 Swahili old town, dhow sailing, donkey streets and quiet Shela Beach."},
+{name:"Lamu Island & Old Town",cat:"coastal",popularRank:"",duration:"3–4 Days",color:"linear-gradient(135deg,#0E7C7B,#2A9D8F)",desc:"UNESCO Swahili old town, dhow sailing, donkey streets and quiet Shela Beach."},
 {name:"Hell's Gate & Mount Longonot",cat:"mountainous",popularRank:"",duration:"Full Day",color:"linear-gradient(135deg,#7F4F24,#936639)",desc:"Cycle beside zebras and towering red cliffs, then hike dramatic volcanic gorges."},
 {name:"Mount Kenya & Aberdare Highlands",cat:"mountainous",popularRank:"",duration:"2–3 Days",color:"linear-gradient(135deg,#3A5A40,#6B7C5E)",desc:"Alpine moorlands, waterfalls, forest elephants and views of Kenya's highest peak."},
 {name:"Nairobi City & KICC Rooftop",cat:"cities",popularRank:"#6 CITY FAVORITE",duration:"Half Day (5 hrs)",color:"linear-gradient(135deg,#6B3E26,#B8522E)",desc:"KICC rooftop views, CBD landmarks, National Archives and city markets."},
@@ -241,100 +238,4 @@ function updateBookingEstimate(){}
 function handleBookingSubmit(e){e.preventDefault();const name=document.getElementById("guestName").value.trim();const contact=document.getElementById("guestEmail").value.trim();const dest=document.getElementById("tourDestination").value;const date=document.getElementById("tourDate").value;const guests=document.getElementById("guestCount").value;const vehicle=document.getElementById("vehicleType").value;const notes=document.getElementById("specialNotes").value.trim();
 const allBookings=JSON.parse(localStorage.getItem("darius_bookings")||"[]");allBookings.unshift({id:Date.now(),name,contact,dest,date,guests,vehicle,notes,status:"PENDING",created:new Date().toISOString()});localStorage.setItem("darius_bookings",JSON.stringify(allBookings));renderAdminPanel();lastBookingSummary=`Hello Darius Deedea! I'd like to book:\n• Tour: ${dest}\n• Date: ${date}\n• Guests: ${guests}\n• Vehicle: ${vehicle}\n• Name: ${name} (${contact})\n• Notes: ${notes||"None"}`;document.getElementById("bookingSummaryText").textContent=`Thank you, ${name}! Your request for ${dest} on ${date} (${guests} guests) is saved and waiting for admin approval.`;document.getElementById("bookingConfirmation").style.display="block";showToast("Booking request prepared!")}
 function sendBookingWhatsApp(){if(!lastBookingSummary){showToast("Please fill the booking form first");return}window.open(`https://wa.me/254712345678?text=${encodeURIComponent(lastBookingSummary)}`,"_blank","noopener")}
-function sendBookingEmail(){if(!lastBookingSummary){showToast("Please fill the booking form first");return}const subject=encodeURIComponent("New Tour Booking Request - Darius Deedea Tour Guide");const body=encodeURIComponent(lastBookingSummary);window.location.href=`mailto:darius.deedea@kenyatours.co.ke?subject=${subject}&body=${body}`;showToast("Opening your email app...")}
-function sendContactMessage(method){const name=document.getElementById("contactName").value.trim();const reply=document.getElementById("contactReply").value.trim();const msg=document.getElementById("contactMsg").value.trim();if(!name||!reply||!msg){showToast("Please fill in your name, contact and message first");return}const text=`Hello Darius Deedea!\n\n${msg}\n\n— ${name} (${reply})`;if(method==="whatsapp"){window.open(`https://wa.me/254712345678?text=${encodeURIComponent(text)}`,"_blank","noopener");showToast("Opening WhatsApp...")}else{const subject=encodeURIComponent(`Message from ${name} - Tour Inquiry`);const body=encodeURIComponent(text);window.location.href=`mailto:darius.deedea@kenyatours.co.ke?subject=${subject}&body=${body}`;showToast("Opening your email app...")}}
-function copyContactDetails(){navigator.clipboard?.writeText("Darius Deedea Tour Guide | Phone/WhatsApp: +254 712 345 678 | Email: darius.deedea@kenyatours.co.ke | Nairobi, Kenya");showToast("Darius Deedea contact card copied!")}
-function handleContactSubmit(e){e.preventDefault();const m=document.querySelector('input[name="contactMethod"]:checked');sendContactMessage(m?m.value:"whatsapp")}
-function showToast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600)}
-let adminAds = JSON.parse(localStorage.getItem("darius_admin_ads")||"[]");
-function renderAdminAds(){const grid=document.getElementById("dynamicAdsGrid");const msg=document.getElementById("noAdsMsg");if(!grid)return;if(!adminAds.length){grid.innerHTML="";if(msg)msg.style.display="block";return}if(msg)msg.style.display="none";grid.innerHTML=adminAds.map((a,i)=>{const when=a.time?new Date(a.time).toLocaleString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}):a.time;return `<div class="ad-card"><div><img class="ad-photo" src="${a.photo}" alt="${a.title}"><div class="ad-label">📢 ADVERTISEMENT • ${when}</div><h4 style="margin-bottom:6px">${a.title.toUpperCase()}</h4><p style="font-size:.86rem;color:var(--muted);margin-bottom:8px">${a.info}</p><div style="font-size:.86rem;margin-bottom:10px"><strong>📍 PLACE:</strong> ${a.place}<br><strong>💰 PRICE:</strong> ${a.price}<br><strong>🕒 TIME:</strong> ${when}</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary" style="flex:1" onclick="bookAdEvent(${i})">BOOK THIS EVENT</button><button class="btn btn-outline" style="flex:1" onclick="deleteAd(${i})">🗑 DELETE</button></div></div>`}).join("")}
-function handleAddAd(e){e.preventDefault();const title=document.getElementById("adTitle").value.trim();const time=document.getElementById("adTime").value;const price=document.getElementById("adPrice").value.trim();const place=document.getElementById("adPlace").value.trim();const info=document.getElementById("adInfo").value.trim();const file=document.getElementById("adPhoto").files[0];if(!title||!time||!price||!place||!info||!file){showToast("Please fill all fields and choose a photo");return}const reader=new FileReader();reader.onload=function(ev){adminAds.unshift({title,time,price,place,info,photo:ev.target.result});try{localStorage.setItem("darius_admin_ads",JSON.stringify(adminAds))}catch(err){showToast("Photo too large — try a smaller photo");return}document.getElementById("addAdForm").reset();const pv=document.getElementById("adPhotoPreview");if(pv){pv.style.display="none";pv.src=""}renderAdminAds();showToast("Advertisement added!");document.getElementById("dynamicAdsGrid").scrollIntoView({behavior:"smooth"})};reader.readAsDataURL(file)}
-function deleteAd(i){if(!confirm("Delete this advertisement?"))return;adminAds.splice(i,1);localStorage.setItem("darius_admin_ads",JSON.stringify(adminAds));renderAdminAds();showToast("Advertisement deleted")}
-function bookAdEvent(i){const a=adminAds[i];if(!a)return;navigateTo("booking");const notes=document.getElementById("specialNotes");if(notes)notes.value=`Interested in Advert/Event: ${a.title} | Place: ${a.place} | Time: ${a.time} | Price: ${a.price} | Info: ${a.info}`;showToast("Event added to booking — send via WhatsApp or Email")}
-document.addEventListener("change",function(e){if(e.target&&e.target.id==="adPhoto"){const f=e.target.files[0];const pv=document.getElementById("adPhotoPreview");if(f&&pv){const r=new FileReader();r.onload=function(ev){pv.src=ev.target.result;pv.style.display="block"};r.readAsDataURL(f)}} if(e.target&&e.target.id==="regIdPhoto"){const f=e.target.files[0];const pv=document.getElementById("regIdPreview");if(f&&pv){const r=new FileReader();r.onload=function(ev){pv.src=ev.target.result;pv.style.display="block"};r.readAsDataURL(f)}} if(e.target&&e.target.id==="regPassportPhoto"){const f=e.target.files[0];const pv=document.getElementById("regPassPreview");if(f&&pv){const r=new FileReader();r.onload=function(ev){pv.src=ev.target.result;pv.style.display="block"};r.readAsDataURL(f)}}});
-function getUsers(){try{return JSON.parse(localStorage.getItem("darius_users")||"[]")}catch(e){return[]}}
-function getSession(){try{return JSON.parse(localStorage.getItem("darius_session")||"null")}catch(e){return null}}
-function openAuth(mode){switchAuthTab(mode||"login");var o=document.getElementById("authOverlay");if(o){o.classList.add("open");o.style.display="flex";}}
-function closeAuth(){var o=document.getElementById("authOverlay");if(o){o.classList.remove("open");o.style.display="none";}}
-function switchAuthTab(mode){document.getElementById("loginForm").style.display=mode==="login"?"block":"none";document.getElementById("registerForm").style.display=mode==="register"?"block":"none";document.getElementById("tabLogin").classList.toggle("active",mode==="login");document.getElementById("tabRegister").classList.toggle("active",mode==="register");const m=document.getElementById("authMsg");if(m)m.style.display="none";if(mode==="register")showRegStep(1)}
-function showAuthMsg(t){const m=document.getElementById("authMsg");m.textContent=t;m.style.display="block"}
-let pendingReg=null;let sentCode="";let codeExpiresAt=0;
-function norm(s){return (s||"").trim().toLowerCase().replace(/\s+/g," ")}
-function showRegStep(n){document.getElementById("regStep1").style.display=n===1?"block":"none";document.getElementById("regStep2").style.display=n===2?"block":"none";document.getElementById("regStep3").style.display=n===3?"block":"none"}
-function goRegStep2(){const name=document.getElementById("regName").value.trim();const email=document.getElementById("regEmail").value.trim();const phone=document.getElementById("regPhone").value.trim();const idNo=document.getElementById("regIdNo").value.trim();const dob=document.getElementById("regDob").value;if(!name||!email||!phone||!idNo||!dob){showAuthMsg("Please fill all Step 1 fields.");return}if(!/^[0-9]{7,10}$/.test(idNo.replace(/\s/g,""))){showAuthMsg("ID No looks invalid. Use 7-10 digits as on your ID.");return}if(!email.includes("@")){showAuthMsg("Enter a valid email.");return}showRegStep(2)}
-function checkDocumentsAndSendCode(){
-  const name=norm(document.getElementById("regName").value);
-  const idNo=document.getElementById("regIdNo").value.trim();
-  const nameOnId=norm(document.getElementById("regNameOnId").value);
-  const idOnId=document.getElementById("regIdNoOnId").value.trim();
-  const nameOnPass=norm(document.getElementById("regNameOnPassport").value);
-  const idOnPass=document.getElementById("regIdNoOnPassport").value.trim();
-  const idPhoto=document.getElementById("regIdPhoto").files[0];
-  const passPhoto=document.getElementById("regPassportPhoto").files[0];
-  const p1=document.getElementById("regPass").value;const p2=document.getElementById("regPass2").value;
-  if(!idPhoto||!passPhoto){showAuthMsg("❌ Please upload BOTH photo of ID and photo of Passport.");return}
-  if(!nameOnId||!nameOnPass){showAuthMsg("❌ Type name as on ID and as on Passport.");return}
-  if(nameOnId!==name||nameOnPass!==name||nameOnId!==nameOnPass){showAuthMsg("❌ NAMES DO NOT MATCH. Name on ID, Passport and Step 1 must be exactly the same. Registration stopped.");return}
-  if(!idOnId||!idOnPass){showAuthMsg("❌ Type ID No as on ID and as on Passport.");return}
-  if(idOnId!==idNo||idOnPass!==idNo||idOnId!==idOnPass){showAuthMsg("❌ ID NUMBERS DO NOT MATCH. ID No on ID, Passport and Step 1 must be exactly the same. Registration stopped.");return}
-  if(p1.length<6){showAuthMsg("Password must be at least 6 characters.");return}
-  if(p1!==p2){showAuthMsg("Passwords do not match.");return}
-  const email=document.getElementById("regEmail").value.trim().toLowerCase();
-  if(ADMINS.some(a=>a.email===email)){showAuthMsg("That email is reserved for an admin. Please login instead.");return}
-  if(getUsers().some(u=>u.email===email)){showAuthMsg("This email already has an account. Please login.");return}
-  const r1=new FileReader(),r2=new FileReader();
-  r1.onload=()=>{r2.onload=()=>{pendingReg={name:document.getElementById("regName").value.trim(),email:email,phone:document.getElementById("regPhone").value.trim(),idNo:idNo,dob:document.getElementById("regDob").value,pass:btoa(p1),idPhoto:r1.result,passportPhoto:r2.result,created:new Date().toISOString(),verified:true};sendVerificationCode()};r2.readAsDataURL(passPhoto)};r1.readAsDataURL(idPhoto);
-}
-function sendVerificationCode(){
-  sentCode=String(Math.floor(100000+Math.random()*900000));codeExpiresAt=Date.now()+5*60*1000;
-  document.getElementById("codeSentTo").textContent=pendingReg.phone+" / "+pendingReg.email;
-  document.getElementById("demoCodeHint").textContent="DEMO MODE (no SMS backend yet): Your code is "+sentCode+" — delete this line once real SMS is connected.";
-  showRegStep(3);showAuthMsg("✅ Documents match. Verification code sent. Enter it to continue.");
-}
-function resendCode(){if(!pendingReg)return;sendVerificationCode();showToast("New code sent")}
-function handleRegister(e){
-  e.preventDefault();
-  if(!pendingReg){showAuthMsg("Please complete Step 1 and Step 2 first.");showRegStep(1);return}
-  const entered=document.getElementById("regCode").value.trim();
-  if(Date.now()>codeExpiresAt){showAuthMsg("❌ Code expired. Tap RESEND CODE.");return}
-  if(entered!==sentCode){showAuthMsg("❌ Wrong verification code. Registration stopped.");return}
-  const users=getUsers();users.push(pendingReg);localStorage.setItem("darius_users",JSON.stringify(users));
-  localStorage.setItem("darius_session",JSON.stringify({name:pendingReg.name,email:pendingReg.email,role:"customer"}));
-  const nm=pendingReg.name;pendingReg=null;sentCode="";updateAuthUI();renderAdminPanel();
-  showAuthMsg("✅ Verified! Account created. Welcome, "+nm);setTimeout(closeAuth,1200);showToast("Verified! Welcome, "+nm+"!");
-  document.getElementById("registerForm").reset();showRegStep(1);
-  const a=document.getElementById("regIdPreview"),b=document.getElementById("regPassPreview");if(a)a.style.display="none";if(b)b.style.display="none";
-}
-const ADMINS=[{email:"admin1@gmail.com",pass:"1234",role:"admin1",name:"Admin 1"},{email:"admin2@gmail.com",pass:"1234",role:"admin2",name:"Admin 2"}];
-function handleLogin(e){e.preventDefault();const email=document.getElementById("loginEmail").value.trim().toLowerCase();const pass=document.getElementById("loginPass").value;
-const admin=ADMINS.find(a=>a.email===email&&a.pass===pass);
-if(admin){localStorage.setItem("darius_session",JSON.stringify({name:admin.name,email:admin.email,role:admin.role}));updateAuthUI();renderAdminPanel();showAuthMsg("Welcome, "+admin.name+"! Admin access granted.");setTimeout(closeAuth,900);showToast("Welcome, "+admin.name+"!");return}
-const user=getUsers().find(u=>u.email===email&&u.pass===btoa(pass));if(!user){showAuthMsg("Wrong email/phone or password. If you have no account, please Register.");return}localStorage.setItem("darius_session",JSON.stringify({name:user.name,email:user.email,role:"customer"}));updateAuthUI();showAuthMsg("Welcome back, "+user.name+"!");setTimeout(closeAuth,900);showToast("Welcome back, "+user.name+"!")}
-function logoutUser(){localStorage.removeItem("darius_session");updateAuthUI();showToast("Logged out. See you again!")}
-function updateAuthUI(){const area=document.getElementById("authArea");if(!area)return;const s=getSession();
-const navAdmin=document.getElementById("navAdmin");const adCard=document.getElementById("adminAdCard");const adHint=document.getElementById("adAdminHint");
-const isAdmin1=s&&s.role==="admin1";const isAdmin2=s&&s.role==="admin2";const isAdmin=isAdmin1||isAdmin2;
-if(navAdmin)navAdmin.style.display=isAdmin?"inline-flex":"none";
-if(adCard)adCard.style.display=isAdmin1?"block":"none";
-if(adHint)adHint.style.display=isAdmin1?"block":"none";
-if(isAdmin)renderAdminPanel();
-if(s){const label=s.role==="admin1"?"🔐 ADMIN 1":s.role==="admin2"?"🔐 ADMIN 2":"👤 "+s.name;area.innerHTML=`<span class="auth-user">${label}</span><button class="btn btn-outline" style="padding:8px 12px;font-size:.8rem;background:#fff" onclick="logoutUser()">LOGOUT</button>`;const gn=document.getElementById("guestName");if(gn&&!gn.value)gn.value=s.name;const ge=document.getElementById("guestEmail");if(ge&&!ge.value)ge.value=s.email}else{area.innerHTML=`<button class="btn btn-outline" style="padding:8px 12px;font-size:.8rem;background:#fff" onclick="openAuth('login')">LOGIN</button><button class="btn btn-primary" style="padding:8px 12px;font-size:.8rem" onclick="openAuth('register')">REGISTER</button>`}}
-function renderAdminPanel(){
-  const s=getSession(); if(!s||(s.role!=="admin1"&&s.role!=="admin2"))return;
-  const people=getUsers(); const bookings=JSON.parse(localStorage.getItem("darius_bookings")||"[]");
-  const sp=document.getElementById("statPeople"); if(sp)sp.textContent=people.length;
-  const sb=document.getElementById("statBookings"); if(sb)sb.textContent=bookings.length;
-  const spd=document.getElementById("statPending"); if(spd)spd.textContent=bookings.filter(b=>b.status==="PENDING").length;
-  const w=document.getElementById("adminWelcome"); if(w)w.textContent=(s.role==="admin1"?"Admin 1":"Admin 2")+" — "+(s.role==="admin1"?"You can see bookings, registered people, approve bookings AND add advertisements.":"You can see bookings, registered people and approve bookings.");
-  const badge=document.getElementById("adminRoleBadge"); if(badge)badge.innerHTML=s.role==="admin1"?'<span class="badge-admin1">ADMIN 1 • FULL ACCESS</span>':'<span class="badge-admin2">ADMIN 2 • BOOKINGS + PEOPLE</span>';
-  const pb=document.getElementById("adminPeopleBody");
-  if(pb){ pb.innerHTML=people.length?people.map((u,i)=>`<tr><td>${i+1}</td><td>${u.name}</td><td>${u.email}<br><small>${u.phone||""}</small></td><td>${u.idNo||"—"}</td><td>${u.verified?"✅ VERIFIED":"❌"}</td><td><button class="btn btn-outline" style="padding:5px 9px;font-size:.75rem" onclick="viewUserDocs(${i})">VIEW DOCS</button></td><td>${u.created?new Date(u.created).toLocaleDateString("en-GB"):"—"}</td></tr>`).join(""):`<tr><td colspan="7" style="text-align:center;color:var(--muted)">No registered people yet.</td></tr>`; }
-  const nb=document.getElementById("noPeopleMsg"); if(nb)nb.style.display=people.length?"none":"block";
-  const bb=document.getElementById("adminBookingsBody");
-  if(bb){ bb.innerHTML=bookings.length?bookings.map(b=>{const st=b.status||"PENDING";const cls=st==="APPROVED"?"badge-approved":st==="REJECTED"?"badge-rejected":"badge-pending";const act=st==="PENDING"?`<button class="btn btn-primary" style="padding:6px 10px;font-size:.75rem" onclick="setBookingStatus(${b.id},'APPROVED')">✅ APPROVE</button> <button class="btn btn-outline" style="padding:6px 10px;font-size:.75rem" onclick="setBookingStatus(${b.id},'REJECTED')">❌ REJECT</button>`:st==="APPROVED"?`<button class="btn btn-outline" style="padding:6px 10px;font-size:.75rem" onclick="setBookingStatus(${b.id},'REJECTED')">❌ REJECT</button>`:`<button class="btn btn-primary" style="padding:6px 10px;font-size:.75rem" onclick="setBookingStatus(${b.id},'APPROVED')">✅ APPROVE</button>`;return `<tr><td>${b.created?new Date(b.created).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"—"}</td><td><strong>${b.name}</strong><br><small>${b.contact}</small></td><td>${b.dest}</td><td>${b.date||"—"}</td><td>${b.guests||"—"}</td><td><span class="${cls}">${st}</span></td><td style="white-space:nowrap">${act}</td></tr>`}).join(""):`<tr><td colspan="7" style="text-align:center;color:var(--muted)">No bookings yet.</td></tr>`; }
-  const nbm=document.getElementById("noBookingsMsg"); if(nbm)nbm.style.display=bookings.length?"none":"block";
-}
-function viewUserDocs(i){const u=getUsers()[i];if(!u)return;document.getElementById("docViewerTitle").textContent="📄 "+u.name+" — ID No: "+(u.idNo||"—")+" • "+(u.phone||"");document.getElementById("docIdImg").src=u.idPhoto||"";document.getElementById("docPassImg").src=u.passportPhoto||"";document.getElementById("adminDocViewer").style.display="block";document.getElementById("adminDocViewer").scrollIntoView({behavior:"smooth"})}
-function setBookingStatus(id,status){const bookings=JSON.parse(localStorage.getItem("darius_bookings")||"[]");const b=bookings.find(x=>x.id===id);if(!b)return;if(!confirm((status==="APPROVED"?"Approve":"Reject")+" this booking for "+b.name+" — "+b.dest+"?"))return;b.status=status;localStorage.setItem("darius_bookings",JSON.stringify(bookings));renderAdminPanel();showToast("Booking "+status.toLowerCase()+" ✓")}
-renderHomeAndPopular();renderAdminAds();updateAuthUI();renderAdminPanel();renderAllSites();renderLiveStops();renderSwahili();convertKes();updateBookingEstimate();
-</script></body></html>
+function sendBookingEmail(){if(!lastBookingSummary){showToast("Please fill the booking form first");return}const subject=encodeURIComponent("New Tour Booking Request - Darius Deedea Tour Guide");const body=encodeURIComponent(lastBookingSummary);window.location.href=`mailto
