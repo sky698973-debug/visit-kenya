@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
 <style>
 :root{--bg:#FAF6F0;--surface:#fff;--surface-alt:#F3ECE1;--primary:#B8522E;--secondary:#1E4D3B;--secondary-light:#E6F0EC;--accent:#D99B26;--text:#1F2421;--muted:#5C635E;--border:#E4DDD2;--shadow:0 10px 28px rgba(31,36,33,.08);--radius:16px}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -157,7 +158,7 @@ h1,h2,h3,h4,.section-heading,.brand h1,.nav-link,.btn,.chip,.slide-badge,.ad-lab
 <div style="overflow-x:auto"><table class="admin-table"><thead><tr><th>DATE / TIME</th><th>CUSTOMER</th><th>DESTINATION</th><th>DATE OF TOUR</th><th>GUESTS</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody id="adminBookingsBody"></tbody></table></div>
 <div id="noBookingsMsg" style="background:var(--surface-alt);border-radius:12px;padding:14px;text-align:center;color:var(--muted);font-size:.88rem;margin-top:10px">No bookings yet.</div>
 <h3 class="section-heading" style="font-size:1.05rem;margin-top:22px">👥 ALL REGISTERED PEOPLE — VERIFIED</h3>
-<div style="overflow-x:auto"><table class="admin-table"><thead><tr><th>#</th><th>NAME</th><th>EMAIL / PHONE</th><th>DOC TYPE</th><th>DOC NO</th><th>VERIFIED</th><th>DOCS</th><th>REGISTERED ON</th></tr></thead><tbody id="adminPeopleBody"></tbody></table></div>
+<div style="overflow-x:auto"><table class="admin-table"><thead><tr><th>#</th><th>NAME</th><th>EMAIL / PHONE</th><th>DOC TYPE</th><th>DOC NO</th><th>VERIFIED</th><th>FACE MATCH</th><th>DOCS</th><th>REGISTERED ON</th></tr></thead><tbody id="adminPeopleBody"></tbody></table></div>
 <div id="noPeopleMsg" style="background:var(--surface-alt);border-radius:12px;padding:14px;text-align:center;color:var(--muted);font-size:.88rem;margin-top:10px">No registered people yet.</div>
 <div id="adminDocViewer" style="display:none;margin-top:14px;background:var(--surface-alt);padding:14px;border-radius:12px"><h4 id="docViewerTitle" style="color:var(--secondary)"></h4><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px"><div><strong style="font-size:.8rem" id="docTypeLabel">DOCUMENT PHOTO</strong><img id="docIdImg" style="width:100%;border-radius:10px;margin-top:6px;border:1px solid var(--border)"/></div><div><strong style="font-size:.8rem">PERSONAL PHOTO</strong><img id="docSelfieImg" style="width:100%;border-radius:10px;margin-top:6px;border:1px solid var(--border)"/></div></div><p id="docOcrText" style="font-size:.75rem;color:var(--muted);margin-top:10px;white-space:pre-wrap"></p><button type="button" class="btn btn-outline" style="margin-top:10px" id="closeDocsBtn">CLOSE DOCS</button></div>
 </div></section>
@@ -188,7 +189,7 @@ h1,h2,h3,h4,.section-heading,.brand h1,.nav-link,.btn,.chip,.slide-badge,.ad-lab
       <img id="regIdPreview" class="doc-preview" alt="Document preview"/>
       <img id="regPassPreview" class="doc-preview" alt="Passport preview"/>
       <div id="docCheckActions" style="display:none">
-        <p class="check-q">👀 <strong>Check this photo:</strong> Is it clear? Can you read all text / numbers? No blur, no glare, no finger covering it?</p>
+        <p class="check-q">👀 <strong>Check this photo:</strong> Is it clear? Can you read all text / numbers? No blur, no glare, no finger covering it? Is your face clear on the ID?</p>
         <div class="check-actions"><button type="button" class="btn btn-success" id="useDocBtn">✅ USE THIS PHOTO</button><button type="button" class="btn btn-danger" id="delDocBtn">🗑 DELETE — RETAKE</button></div>
       </div>
       <div id="docCheckStatus" class="check-status"></div>
@@ -198,7 +199,7 @@ h1,h2,h3,h4,.section-heading,.brand h1,.nav-link,.btn,.chip,.slide-badge,.ad-lab
       <input type="file" id="regSelfiePhoto" accept="image/*" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:10px;background:#fff"/>
       <img id="regSelfiePreview" class="doc-preview" alt="Selfie preview"/>
       <div id="selfieCheckActions" style="display:none">
-        <p class="check-q">👀 <strong>Check this photo:</strong> Is your face clear? Looking at camera? Not blurry / dark?</p>
+        <p class="check-q">👀 <strong>Check this photo:</strong> Must look like the face on your ID / Passport. Same person, face clear, looking at camera, no sunglasses / mask.</p>
         <div class="check-actions"><button type="button" class="btn btn-success" id="useSelfieBtn">✅ USE THIS PHOTO</button><button type="button" class="btn btn-danger" id="delSelfieBtn">🗑 DELETE — RETAKE</button></div>
       </div>
       <div id="selfieCheckStatus" class="check-status"></div>
@@ -208,7 +209,7 @@ h1,h2,h3,h4,.section-heading,.brand h1,.nav-link,.btn,.chip,.slide-badge,.ad-lab
   </div>
   <div id="regStep3" style="display:none">
     <span class="step-pill">STEP 3 OF 3 — PASSWORD + VERIFICATION CODE</span>
-    <p style="font-size:.85rem;background:var(--secondary-light);padding:10px;border-radius:10px">✅ Photo verified. Now create your password and enter the code sent to <strong id="codeSentTo"></strong>. Expires in 5 minutes.</p>
+    <p style="font-size:.85rem;background:var(--secondary-light);padding:10px;border-radius:10px">✅ Photo + Face verified. Now create your password and enter the code sent to <strong id="codeSentTo"></strong>. Expires in 5 minutes.</p>
     <div class="field"><label>CREATE PASSWORD *</label><div class="pass-wrap"><input type="password" id="regPass" placeholder="Min 6 characters"/><button type="button" class="eye-btn" data-eye="regPass">👁</button></div><small style="font-size:.75rem;color:var(--muted)">Min 6 characters. Use a password you will remember.</small></div>
     <div class="field"><label>CONFIRM PASSWORD *</label><div class="pass-wrap"><input type="password" id="regPass2" placeholder="Repeat password"/><button type="button" class="eye-btn" data-eye="regPass2">👁</button></div></div>
     <div class="field"><label>VERIFICATION CODE *</label><input type="text" id="regCode" inputmode="numeric" maxlength="6" placeholder="6-digit code"/></div>
@@ -297,7 +298,7 @@ function showVerifyBox(msg,type){var b=document.getElementById("verifyBox");b.te
 function hideVerifyBox(){var b=document.getElementById("verifyBox");b.style.display="none"}
 function showStep3Msg(t){var m=document.getElementById("step3Msg");m.textContent=t;m.style.display="block"}
 function hideStep3Msg(){var m=document.getElementById("step3Msg");m.style.display="none"}
-let pendingReg=null;let sentCode="";let codeExpiresAt=0;
+let pendingReg=null;let sentCode="";let codeExpiresAt=0;let lastFaceScore=0;
 let photoAccepted={doc:false,selfie:false};
 function getDocType(){var el=document.querySelector('input[name="docType"]:checked');return el?el.value:"ID"}
 function updateDocNoLabel(){var t=getDocType();document.getElementById("docNoLabel").textContent=(t==="PASSPORT"?"PASSPORT NO *":"ID NO *");document.getElementById("regIdNo").placeholder=(t==="PASSPORT"?"e.g. A1234567":"e.g. 12345678");document.getElementById("docCheckTitle").textContent=(t==="PASSPORT"?"🛂 PHOTO OF PASSPORT *":"📄 PHOTO OF ID *")}
@@ -308,7 +309,89 @@ document.getElementById("backStep2Btn").addEventListener("click",function(){show
 function readFile(file){return new Promise(function(res){var r=new FileReader();r.onload=function(){res(r.result)};r.readAsDataURL(file)})}
 function cleanText(s){return (s||"").toLowerCase().replace(/[^a-z0-9]/g,"")}
 function cleanNum(s){return (s||"").replace(/[^a-z0-9]/gi,"").toLowerCase()}
-async function ocrImage(file){var result=await Tesseract.recognize(file,'eng',{logger:function(m){if(m.status==='recognizing text'){showVerifyBox("🔍 Reading photo... "+Math.round((m.progress||0)*100)+"% — please wait","wait")}}});return result.data.text||""}
+/* --- OCR with image clean-up: upscale + greyscale + contrast, 2 passes --- */
+function preprocessImage(file){
+  return new Promise(function(resolve){
+    var img=new Image();var url=URL.createObjectURL(file);
+    img.onload=function(){
+      var scale=Math.max(2, 1800/Math.max(img.width,img.height));
+      var c=document.createElement("canvas");c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
+      var ctx=c.getContext("2d");ctx.drawImage(img,0,0,c.width,c.height);
+      var d=ctx.getImageData(0,0,c.width,c.height);var px=d.data;
+      for(var i=0;i<px.length;i+=4){var g=0.299*px[i]+0.587*px[i+1]+0.114*px[i+2];var v=g<150?0:255;px[i]=px[i+1]=px[i+2]=v;px[i+3]=255}
+      ctx.putImageData(d,0,0);URL.revokeObjectURL(url);resolve(c.toDataURL("image/png"));
+    };
+    img.onerror=function(){URL.revokeObjectURL(url);resolve(null)};
+    img.src=url;
+  });
+}
+async function ocrImage(file){
+  var clean=await preprocessImage(file);
+  var src=clean||file;
+  var r1=await Tesseract.recognize(src,'eng',{logger:function(m){if(m.status==='recognizing text'){showVerifyBox("🔍 Reading ID / Passport... "+Math.round((m.progress||0)*100)+"% — please wait","wait")}}});
+  var text1=r1.data.text||"";
+  // Second pass on original if first pass looks weak
+  if(cleanText(text1).length<20){
+    var r2=await Tesseract.recognize(file,'eng',{logger:function(m){if(m.status==='recognizing text'){showVerifyBox("🔍 Reading again... "+Math.round((m.progress||0)*100)+"% — please wait","wait")}}});
+    text1=text1+"\n"+(r2.data.text||"");
+  }
+  return text1;
+}
+function dobVariants(dobStr){
+  // dobStr = YYYY-MM-DD from <input type=date>
+  if(!dobStr)return[];
+  var parts=dobStr.split("-");var y=parts[0],m=parts[1],d=parts[2];
+  var months=["january","february","march","april","may","june","july","august","september","october","november","december"];
+  var short=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+  var mn=months[parseInt(m,10)-1]||"",ms=short[parseInt(m,10)-1]||"";
+  var list=[
+    d+m+y, y+m+d, d+"/"+m+"/"+y, d+"-"+m+"-"+y, d+"."+m+"."+y, y+"/"+m+"/"+d, y+"-"+m+"-"+d,
+    d+m+y.slice(2), d+"/"+m+"/"+y.slice(2), d+"-"+m+"-"+y.slice(2),
+    d+mn+y, d+ms+y, d+" "+mn+" "+y, d+" "+ms+" "+y, mn+d+y, ms+d+y,
+    d.replace(/^0/,"")+m.replace(/^0/,"")+y, d.replace(/^0/,"")+"/"+m.replace(/^0/,"")+"/"+y
+  ];
+  // Also year alone is NOT enough — we require full date, but keep for partial debug
+  return list.map(function(s){return cleanText(s)});
+}
+function checkDob(ocrClean,dobStr){
+  var vars=dobVariants(dobStr);
+  for(var i=0;i<vars.length;i++){if(vars[i]&&ocrClean.indexOf(vars[i])>-1)return true}
+  return false;
+}
+/* --- FACE MATCH --- */
+let faceModelsLoaded=false;
+async function loadFaceModels(){
+  if(faceModelsLoaded)return true;
+  try{
+    showVerifyBox("👤 Loading face check... please wait","wait");
+    var URL_BASE="https://justadudewhohacks.github.io/face-api.js/models";
+    await faceapi.nets.tinyFaceDetector.loadFromUri(URL_BASE);
+    await faceapi.nets.faceLandmark68Net.loadFromUri(URL_BASE);
+    await faceapi.nets.faceRecognitionNet.loadFromUri(URL_BASE);
+    faceModelsLoaded=true;return true;
+  }catch(e){console.log("face models failed",e);return false}
+}
+function fileToImage(file){
+  return new Promise(function(res,rej){
+    var img=new Image();var url=URL.createObjectURL(file);
+    img.onload=function(){URL.revokeObjectURL(url);res(img)};
+    img.onerror=function(){URL.revokeObjectURL(url);rej(new Error("image load"))};
+    img.src=url;
+  });
+}
+async function getFaceDescriptor(file){
+  var img=await fileToImage(file);
+  // Try full image first, then cropped centre for ID cards where face is small
+  var det=await faceapi.detectSingleFace(img,new faceapi.TinyFaceDetectorOptions({inputSize:512,scoreThreshold:0.3})).withFaceLandmarks().withFaceDescriptor();
+  if(det&&det.descriptor)return det.descriptor;
+  // Try upscaled
+  var c=document.createElement("canvas");var s=Math.max(1,1000/Math.max(img.width,img.height));c.width=img.width*s;c.height=img.height*s;var ctx=c.getContext("2d");ctx.drawImage(img,0,0,c.width,c.height);
+  var img2=new Image();await new Promise(function(r){img2.onload=r;img2.src=c.toDataURL()});
+  var det2=await faceapi.detectSingleFace(img2,new faceapi.TinyFaceDetectorOptions({inputSize:1024,scoreThreshold:0.3})).withFaceLandmarks().withFaceDescriptor();
+  if(det2&&det2.descriptor)return det2.descriptor;
+  return null;
+}
+function faceDistance(a,b){var sum=0;for(var i=0;i<a.length;i++){var d=a[i]-b[i];sum+=d*d}return Math.sqrt(sum)}
 const ADMINS=[{email:"admin1@gmail.com",pass:"1234",role:"admin1",name:"Admin 1"},{email:"admin2@gmail.com",pass:"1234",role:"admin2",name:"Admin 2"}];
 function resetDocCheck(){photoAccepted.doc=false;document.getElementById("checkDocBox").classList.remove("accepted");document.getElementById("docCheckStatus").textContent="";document.getElementById("docCheckStatus").className="check-status";document.getElementById("docCheckActions").style.display="none"}
 function resetSelfieCheck(){photoAccepted.selfie=false;document.getElementById("checkSelfieBox").classList.remove("accepted");document.getElementById("selfieCheckStatus").textContent="";document.getElementById("selfieCheckStatus").className="check-status";document.getElementById("selfieCheckActions").style.display="none"}
@@ -349,34 +432,59 @@ document.getElementById("verifyBtn").addEventListener("click",async function(){
   var email=document.getElementById("regEmail").value.trim().toLowerCase();
   if(ADMINS.some(function(a){return a.email===email})){showVerifyBox("❌ That email is for admin.","bad");return}
   if(getUsers().some(function(u){return u.email===email})){showVerifyBox("❌ This email already has an account.","bad");return}
-  var btn=document.getElementById("verifyBtn");btn.disabled=true;btn.textContent="VERIFYING PHOTO...";
+  var btn=document.getElementById("verifyBtn");btn.disabled=true;btn.textContent="VERIFYING...";
   try{
     var docFile=docType==="ID"?idPhoto:passPhoto;
+    // 1) OCR - NAME + DOC NO + DOB must ALL be in photo
     var ocrText=await ocrImage(docFile);
     var ocrClean=cleanText(ocrText);
     var stepName=document.getElementById("regName").value.trim();
     var stepDocNo=document.getElementById("regIdNo").value.trim();
     var stepDob=document.getElementById("regDob").value;
     var nameParts=stepName.toLowerCase().split(/\s+/).filter(function(w){return w.length>=3});
-    var nameFound=0;nameParts.forEach(function(w){if(ocrClean.indexOf(cleanText(w))>-1)nameFound++});
-    var nameOk=(nameParts.length>=2)?(nameFound>=2):(nameFound>=1);
+    var missingNames=nameParts.filter(function(w){return ocrClean.indexOf(cleanText(w))===-1});
+    var nameOk=missingNames.length===0;
     var docClean=cleanNum(stepDocNo);
     var docOk=ocrClean.indexOf(docClean)>-1;
-    if(!docOk&&docClean.length>=7){var hits=0;for(var i=0;i<docClean.length;i++){if(ocrClean.indexOf(docClean[i])>-1)hits++}docOk=(hits/docClean.length>=0.85);if(!docOk&&ocrClean.indexOf(docClean.slice(1))>-1)docOk=true;if(!docOk&&ocrClean.indexOf(docClean.slice(0,-1))>-1)docOk=true}
-    if(!nameOk||!docOk){
-      var reasons=[];if(!nameOk)reasons.push("Name '"+stepName+"' NOT found in photo");if(!docOk)reasons.push((docType==="ID"?"ID No":"Passport No")+" '"+stepDocNo+"' NOT found in photo");
-      showVerifyBox("❌ WRONG INFORMATION — Photo does NOT match Step 1. "+reasons.join(" • ")+". Please DELETE this photo and upload the CORRECT "+docType+" photo with clear text, or fix Step 1.","bad");
+    if(!docOk){
+      // allow 1 wrong char from OCR (e.g. 0 vs O, 1 vs I) — check 85% match
+      var hits=0;for(var i=0;i<docClean.length;i++){if(ocrClean.indexOf(docClean[i])>-1)hits++}
+      if(hits/docClean.length>=0.9&&ocrClean.indexOf(docClean.slice(1))>-1)docOk=true;
+      if(!docOk&&ocrClean.indexOf(docClean.slice(0,-1))>-1)docOk=true;
+    }
+    var dobOk=checkDob(ocrClean,stepDob);
+    if(!nameOk||!docOk||!dobOk){
+      var reasons=[];
+      if(!nameOk)reasons.push("Name NOT found: missing '"+missingNames.join(", ")+"'");
+      if(!docOk)reasons.push((docType==="ID"?"ID No":"Passport No")+" '"+stepDocNo+"' NOT found");
+      if(!dobOk)reasons.push("Date of Birth '"+stepDob+"' NOT found");
+      showVerifyBox("❌ WRONG INFORMATION — Photo does NOT match Step 1. "+reasons.join(" • ")+". DELETE this photo and upload the CORRECT "+docType+" photo with clear text, or fix Step 1. No account created.","bad");
       showAuthMsg("❌ WRONG INFORMATION — Registration stopped. Photo does not match Step 1.");
       btn.disabled=false;btn.textContent="VERIFY PHOTO & SEND CODE →";return;
     }
+    // 2) FACE MATCH - selfie must look like face on ID / Passport
+    showVerifyBox("✅ Text matches Step 1 (Name + Doc No + DOB found). Now checking face...","ok");
+    var modelsOk=await loadFaceModels();
+    if(!modelsOk){showVerifyBox("❌ WRONG INFORMATION — Could not load face check. Check internet and try again. No account created.","bad");btn.disabled=false;btn.textContent="VERIFY PHOTO & SEND CODE →";return}
+    var docDesc=await getFaceDescriptor(docFile);
+    if(!docDesc){showVerifyBox("❌ WRONG INFORMATION — No face found on ID / Passport photo. Take a brighter, flat photo where the face on the ID is clear. DELETE and retake.","bad");btn.disabled=false;btn.textContent="VERIFY PHOTO & SEND CODE →";return}
+    var selfieDesc=await getFaceDescriptor(selfiePhoto);
+    if(!selfieDesc){showVerifyBox("❌ WRONG INFORMATION — No face found on PERSONAL PHOTO. Take a clear selfie, face to camera, no sunglasses / mask. DELETE and retake.","bad");btn.disabled=false;btn.textContent="VERIFY PHOTO & SEND CODE →";return}
+    var dist=faceDistance(docDesc,selfieDesc);lastFaceScore=dist;
+    // face-api: <0.6 = same person, >0.6 = different person
+    if(dist>0.60){
+      showVerifyBox("❌ WRONG INFORMATION — Personal photo does NOT look like photo on ID / Passport. Face does not match (score "+dist.toFixed(2)+" — must be below 0.60). Use YOUR OWN selfie that looks like your ID photo. DELETE and retake.","bad");
+      showAuthMsg("❌ WRONG INFORMATION — Personal photo does not match ID / Passport face.");
+      btn.disabled=false;btn.textContent="VERIFY PHOTO & SEND CODE →";return;
+    }
     var docData=await readFile(docFile);var selfieData=await readFile(selfiePhoto);
-    pendingReg={name:stepName,email:email,phone:document.getElementById("regPhone").value.trim(),docType:docType,idNo:stepDocNo,dob:stepDob,pass:"",docPhoto:docData,idPhoto:(docType==="ID"?docData:""),passportPhoto:(docType==="PASSPORT"?docData:""),selfiePhoto:selfieData,ocrText:ocrText,created:new Date().toISOString(),verified:true};
-    showVerifyBox("✅ CORRECT — Photo matches Step 1 (Name + "+docType+" No found). Sending code...","ok");
+    pendingReg={name:stepName,email:email,phone:document.getElementById("regPhone").value.trim(),docType:docType,idNo:stepDocNo,dob:stepDob,pass:"",docPhoto:docData,idPhoto:(docType==="ID"?docData:""),passportPhoto:(docType==="PASSPORT"?docData:""),selfiePhoto:selfieData,ocrText:ocrText,faceScore:dist,created:new Date().toISOString(),verified:true};
+    showVerifyBox("✅ CORRECT — Name + Doc No + DOB found on "+docType+", AND face matches (score "+dist.toFixed(2)+"). Sending code...","ok");
     btn.disabled=false;btn.textContent="VERIFY PHOTO & SEND CODE →";
     setTimeout(function(){sendVerificationCode()},600);
-  }catch(err){showVerifyBox("❌ WRONG INFORMATION — Could not read photo clearly. DELETE it and take a brighter, flat, full photo and try again.","bad");btn.disabled=false;btn.textContent="VERIFY PHOTO & SEND CODE →"}
+  }catch(err){console.log(err);showVerifyBox("❌ WRONG INFORMATION — Could not read photo clearly. DELETE it and take a brighter, flat, full photo and try again.","bad");btn.disabled=false;btn.textContent="VERIFY PHOTO & SEND CODE →"}
 });
-function sendVerificationCode(){sentCode=String(Math.floor(100000+Math.random()*900000));codeExpiresAt=Date.now()+5*60*1000;document.getElementById("codeSentTo").textContent=pendingReg.phone+" / "+pendingReg.email;document.getElementById("demoCodeHint").textContent="DEMO MODE: Your code is "+sentCode;hideStep3Msg();document.getElementById("regPass").value="";document.getElementById("regPass2").value="";document.getElementById("regCode").value="";showRegStep(3);showAuthMsg("✅ Photo verified. Now create password + enter code.")}
+function sendVerificationCode(){sentCode=String(Math.floor(100000+Math.random()*900000));codeExpiresAt=Date.now()+5*60*1000;document.getElementById("codeSentTo").textContent=pendingReg.phone+" / "+pendingReg.email;document.getElementById("demoCodeHint").textContent="DEMO MODE: Your code is "+sentCode;hideStep3Msg();document.getElementById("regPass").value="";document.getElementById("regPass2").value="";document.getElementById("regCode").value="";showRegStep(3);showAuthMsg("✅ Photo + Face verified. Now create password + enter code.")}
 document.getElementById("resendCodeBtn").addEventListener("click",function(){if(!pendingReg)return;sendVerificationCode();showToast("New code sent")});
 document.getElementById("registerForm").addEventListener("submit",function(e){
   e.preventDefault();
@@ -418,13 +526,13 @@ function renderAdminPanel(){
   document.getElementById("adminWelcome").textContent=(s.role==="admin1"?"Admin 1":"Admin 2")+" — "+(s.role==="admin1"?"Full access":"Bookings + People");
   document.getElementById("adminRoleBadge").innerHTML=s.role==="admin1"?'<span class="badge-admin1">ADMIN 1 • FULL ACCESS</span>':'<span class="badge-admin2">ADMIN 2 • BOOKINGS + PEOPLE</span>';
   var pb=document.getElementById("adminPeopleBody");
-  if(pb){pb.innerHTML=people.length?people.map(function(u,i){return '<tr><td>'+(i+1)+'</td><td>'+u.name+'</td><td>'+u.email+'<br><small>'+(u.phone||"")+'</small></td><td>'+(u.docType||"ID")+'</td><td>'+(u.idNo||"—")+'</td><td>'+(u.verified?"✅ VERIFIED":"❌")+'</td><td><button type="button" class="btn btn-outline" style="padding:5px 9px;font-size:.75rem" onclick="viewUserDocs('+i+')">VIEW DOCS</button></td><td>'+(u.created?new Date(u.created).toLocaleDateString("en-GB"):"—")+'</td></tr>'}).join(""):'<tr><td colspan="8" style="text-align:center;color:var(--muted)">No registered people yet.</td></tr>';}
+  if(pb){pb.innerHTML=people.length?people.map(function(u,i){return '<tr><td>'+(i+1)+'</td><td>'+u.name+'</td><td>'+u.email+'<br><small>'+(u.phone||"")+'</small></td><td>'+(u.docType||"ID")+'</td><td>'+(u.idNo||"—")+'</td><td>'+(u.verified?"✅ VERIFIED":"❌")+'</td><td>'+(u.faceScore!=null?"✅ "+Number(u.faceScore).toFixed(2):"—")+'</td><td><button type="button" class="btn btn-outline" style="padding:5px 9px;font-size:.75rem" onclick="viewUserDocs('+i+')">VIEW DOCS</button></td><td>'+(u.created?new Date(u.created).toLocaleDateString("en-GB"):"—")+'</td></tr>'}).join(""):'<tr><td colspan="9" style="text-align:center;color:var(--muted)">No registered people yet.</td></tr>';}
   document.getElementById("noPeopleMsg").style.display=people.length?"none":"block";
   var bb=document.getElementById("adminBookingsBody");
   if(bb){bb.innerHTML=bookings.length?bookings.map(function(b){var st=b.status||"PENDING";var cls=st==="APPROVED"?"badge-approved":st==="REJECTED"?"badge-rejected":"badge-pending";var act=st==="PENDING"?'<button type="button" class="btn btn-primary" style="padding:6px 10px;font-size:.75rem" onclick="setBookingStatus('+b.id+',\'APPROVED\')">✅ APPROVE</button> <button type="button" class="btn btn-outline" style="padding:6px 10px;font-size:.75rem" onclick="setBookingStatus('+b.id+',\'REJECTED\')">❌ REJECT</button>':st==="APPROVED"?'<button type="button" class="btn btn-outline" style="padding:6px 10px;font-size:.75rem" onclick="setBookingStatus('+b.id+',\'REJECTED\')">❌ REJECT</button>':'<button type="button" class="btn btn-primary" style="padding:6px 10px;font-size:.75rem" onclick="setBookingStatus('+b.id+',\'APPROVED\')">✅ APPROVE</button>';return '<tr><td>'+(b.created?new Date(b.created).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"—")+'</td><td><strong>'+b.name+'</strong><br><small>'+b.contact+'</small></td><td>'+b.dest+'</td><td>'+(b.date||"—")+'</td><td>'+(b.guests||"—")+'</td><td><span class="'+cls+'">'+st+'</span></td><td style="white-space:nowrap">'+act+'</td></tr>'}).join(""):'<tr><td colspan="7" style="text-align:center;color:var(--muted)">No bookings yet.</td></tr>';}
   document.getElementById("noBookingsMsg").style.display=bookings.length?"none":"block";
 }
-function viewUserDocs(i){var u=getUsers()[i];if(!u)return;document.getElementById("docViewerTitle").textContent="📄 "+u.name+" — "+(u.docType||"ID")+" No: "+(u.idNo||"—")+" • "+(u.phone||"");document.getElementById("docTypeLabel").textContent="PHOTO OF "+(u.docType||"ID");document.getElementById("docIdImg").src=u.docPhoto||u.idPhoto||u.passportPhoto||"";document.getElementById("docSelfieImg").src=u.selfiePhoto||"";document.getElementById("docOcrText").textContent="Text read from photo (OCR):\n"+(u.ocrText||"—");document.getElementById("adminDocViewer").style.display="block";document.getElementById("adminDocViewer").scrollIntoView({behavior:"smooth"})}
+function viewUserDocs(i){var u=getUsers()[i];if(!u)return;document.getElementById("docViewerTitle").textContent="📄 "+u.name+" — "+(u.docType||"ID")+" No: "+(u.idNo||"—")+" • "+(u.phone||"")+" • Face score: "+(u.faceScore!=null?Number(u.faceScore).toFixed(2):"—");document.getElementById("docTypeLabel").textContent="PHOTO OF "+(u.docType||"ID");document.getElementById("docIdImg").src=u.docPhoto||u.idPhoto||u.passportPhoto||"";document.getElementById("docSelfieImg").src=u.selfiePhoto||"";document.getElementById("docOcrText").textContent="Text read from photo (OCR):\n"+(u.ocrText||"—");document.getElementById("adminDocViewer").style.display="block";document.getElementById("adminDocViewer").scrollIntoView({behavior:"smooth"})}
 document.getElementById("closeDocsBtn").addEventListener("click",function(){document.getElementById("adminDocViewer").style.display="none"});
 function setBookingStatus(id,status){var bookings=JSON.parse(localStorage.getItem("darius_bookings")||"[]");var b=bookings.find(function(x){return x.id===id});if(!b)return;if(!confirm((status==="APPROVED"?"Approve":"Reject")+" this booking for "+b.name+"?"))return;b.status=status;localStorage.setItem("darius_bookings",JSON.stringify(bookings));renderAdminPanel();showToast("Booking "+status.toLowerCase())}
 renderHomeAndPopular();renderAdminAds();updateAuthUI();renderAdminPanel();renderAllSites();renderLiveStops();renderSwahili();convertKes();updateDocNoLabel();
